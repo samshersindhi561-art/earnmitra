@@ -5,8 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EARNMITRA Admin Login</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Arial,sans-serif;
@@ -14,6 +16,7 @@ body{
   color:#17233d;
   padding:20px;
 }
+
 .container{
   max-width:420px;
   margin:50px auto;
@@ -22,7 +25,12 @@ body{
   border-radius:14px;
   box-shadow:0 4px 18px #0001;
 }
-h2{text-align:center;color:#1769e8}
+
+h2{
+  text-align:center;
+  color:#1769e8;
+}
+
 input,button{
   width:100%;
   padding:13px;
@@ -30,13 +38,23 @@ input,button{
   border-radius:8px;
   font-size:16px;
 }
-input{border:1px solid #ccc}
+
+input{
+  border:1px solid #ccc;
+}
+
 button{
   background:#1769e8;
   color:white;
   border:0;
   font-weight:bold;
+  cursor:pointer;
 }
+
+button:disabled{
+  opacity:.6;
+}
+
 #result{
   margin-top:18px;
   padding:12px;
@@ -48,45 +66,63 @@ button{
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
-<h2>EARNMITRA Admin</h2>
+  <h2>EARNMITRA Admin</h2>
 
-<input type="email" id="email" placeholder="Admin Email">
-<input type="password" id="password" placeholder="Admin Password">
+  <input
+    type="email"
+    id="email"
+    placeholder="Admin Email"
+    autocomplete="username"
+  >
 
-<button id="loginBtn">Admin Login</button>
+  <input
+    type="password"
+    id="password"
+    placeholder="Admin Password"
+    autocomplete="current-password"
+  >
 
-<div id="result">Login करने के बाद यहाँ जानकारी दिखाई देगी।</div>
+  <button id="loginBtn">Admin Login</button>
+
+  <div id="result">
+    Admin Login करने के लिए Email और Password डालें।
+  </div>
 </div>
 
 <script type="module">
+
 import { initializeApp } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,
- signInWithEmailAndPassword
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- getFirestore,
- doc,
- getDoc
+  getFirestore,
+  doc,
+  getDoc
 } from
 "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+
 const firebaseConfig = {
- apiKey: "AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
- authDomain: "earnmitra-d3d6f.firebaseapp.com",
- projectId: "earnmitra-d3d6f",
- storageBucket: "earnmitra-d3d6f.firebasestorage.app",
- messagingSenderId: "674517489821",
- appId: "1:674517489821:web:b3fee6c8b96be93c405c74",
- measurementId: "G-DC00FDPVXS"
+  apiKey: "AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
+  authDomain: "earnmitra-d3d6f.firebaseapp.com",
+  projectId: "earnmitra-d3d6f",
+  storageBucket: "earnmitra-d3d6f.firebasestorage.app",
+  messagingSenderId: "674517489821",
+  appId: "1:674517489821:web:b3fee6c8b96be93c405c74",
+  measurementId: "G-DC00FDPVXS"
 };
+
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -95,56 +131,88 @@ const db = getFirestore(app);
 const result = document.getElementById("result");
 const loginBtn = document.getElementById("loginBtn");
 
+
 loginBtn.addEventListener("click", async () => {
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
 
- result.textContent = "जाँच हो रही है...";
- loginBtn.disabled = true;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
- try {
-  const userCredential =
-   await signInWithEmailAndPassword(auth,email,password);
-
-  const uid = userCredential.user.uid;
-
-  const adminRef = doc(db,"admins",uid);
-  const adminSnap = await getDoc(adminRef);
-
-  if (!adminSnap.exists()) {
-   result.textContent =
-    "Admin Document नहीं मिला।\nUID: " + uid;
-   return;
+  if (!email || !password) {
+    result.textContent = "कृपया Email और Password डालें।";
+    return;
   }
 
-  const data = adminSnap.data();
+  loginBtn.disabled = true;
+  result.textContent = "Login और Admin Permission जाँची जा रही है...";
 
-  const role = data.role;
-  const active = data.active;
+  try {
 
-  result.textContent =
-   "Firebase Debug Report\n\n" +
-   "Login: SUCCESS\n" +
-   "UID: " + uid + "\n" +
-   "Document: EXISTS\n\n" +
-   "Role Value: " + String(role) + "\n" +
-   "Role Type: " + typeof role + "\n\n" +
-   "Active Value: " + String(active) + "\n" +
-   "Active Type: " + typeof active + "\n\n" +
-   "Role Check: " + String(role === "admin") + "\n" +
-   "Active Check: " + String(active === true) + "\n\n" +
-   "Admin Permission: " +
-   String(role === "admin" && active === true);
+    const userCredential =
+      await signInWithEmailAndPassword(auth, email, password);
 
- } catch(error) {
-  result.textContent =
-   "Login Error:\n" +
-   error.code + "\n" +
-   error.message;
- } finally {
-  loginBtn.disabled = false;
- }
+    const uid = userCredential.user.uid;
+
+    const adminRef = doc(db, "admins", uid);
+    const adminSnap = await getDoc(adminRef);
+
+    if (!adminSnap.exists()) {
+      await signOut(auth);
+
+      result.textContent =
+        "Admin Document नहीं मिला।\n" +
+        "Login: SUCCESS\n" +
+        "UID: " + uid;
+
+      return;
+    }
+
+    const data = adminSnap.data();
+
+    const role = String(data.role || "").trim().toLowerCase();
+    const active = data.active;
+
+    const roleCheck = role === "admin";
+    const activeCheck = active === true;
+
+    if (!roleCheck || !activeCheck) {
+
+      await signOut(auth);
+
+      result.textContent =
+        "Admin Permission नहीं मिली।\n\n" +
+        "Role Value: " + JSON.stringify(data.role) + "\n" +
+        "Role Type: " + typeof data.role + "\n" +
+        "Active Value: " + String(active) + "\n" +
+        "Active Type: " + typeof active + "\n\n" +
+        "Role Check: " + roleCheck + "\n" +
+        "Active Check: " + activeCheck;
+
+      return;
+    }
+
+    result.textContent =
+      "ADMIN LOGIN SUCCESSFUL!\n\n" +
+      "आपको Admin Permission मिल गई है।\n\n" +
+      "UID: " + uid + "\n" +
+      "Role: " + role + "\n" +
+      "Active: " + active + "\n\n" +
+      "Firebase Admin Verification सफल हुई।";
+
+  } catch (error) {
+
+    result.textContent =
+      "Login Error:\n" +
+      error.code + "\n" +
+      error.message;
+
+  } finally {
+
+    loginBtn.disabled = false;
+
+  }
+
 });
+
 </script>
 
 </body>
