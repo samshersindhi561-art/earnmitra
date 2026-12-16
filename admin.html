@@ -6,84 +6,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EARNMITRA Admin Login</title>
 <style>
-body{margin:0;font-family:Arial;background:#f2f6ff;color:#17233d}
-header{background:#1769e8;color:white;text-align:center;padding:22px}
-main{max-width:420px;margin:35px auto;padding:15px}
-.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0001}
-input{width:100%;padding:13px;margin:8px 0 17px;box-sizing:border-box;border:1px solid #ccd5e5;border-radius:8px;font-size:16px}
-button{width:100%;padding:13px;background:#1769e8;color:white;border:0;border-radius:8px;font-weight:bold}
-#status{margin-top:15px;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f6ff;
+  color:#17233d;
+  padding:20px;
+}
+.container{
+  max-width:420px;
+  margin:50px auto;
+  background:white;
+  padding:24px;
+  border-radius:14px;
+  box-shadow:0 4px 18px #0001;
+}
+h2{text-align:center;color:#1769e8}
+input,button{
+  width:100%;
+  padding:13px;
+  margin-top:12px;
+  border-radius:8px;
+  font-size:16px;
+}
+input{border:1px solid #ccc}
+button{
+  background:#1769e8;
+  color:white;
+  border:0;
+  font-weight:bold;
+}
+#result{
+  margin-top:18px;
+  padding:12px;
+  background:#f2f6ff;
+  border-radius:8px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:14px;
+}
 </style>
 </head>
 <body>
-<header>
-<h2>EARNMITRA ADMIN</h2>
-<p>Secure Admin Login</p>
-</header>
-<main>
-<div class="card">
-<h3>Admin Login</h3>
-<label>Email</label>
-<input id="email" type="email" placeholder="Admin Email">
-<label>Password</label>
-<input id="password" type="password" placeholder="Admin Password">
-<button id="loginBtn">Login as Admin</button>
-<div id="status"></div>
+
+<div class="container">
+<h2>EARNMITRA Admin</h2>
+
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Admin Password">
+
+<button id="loginBtn">Admin Login</button>
+
+<div id="result">Login करने के बाद यहाँ जानकारी दिखाई देगी।</div>
 </div>
-</main>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ getDoc
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-apiKey:"AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
-authDomain:"earnmitra-d3d6f.firebaseapp.com",
-projectId:"earnmitra-d3d6f",
-storageBucket:"earnmitra-d3d6f.firebasestorage.app",
-messagingSenderId:"674517489821",
-appId:"1:674517489821:web:b3fee6c8b96be93c405c74",
-measurementId:"G-DC00FDPVXS"
+ apiKey: "AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
+ authDomain: "earnmitra-d3d6f.firebaseapp.com",
+ projectId: "earnmitra-d3d6f",
+ storageBucket: "earnmitra-d3d6f.firebasestorage.app",
+ messagingSenderId: "674517489821",
+ appId: "1:674517489821:web:b3fee6c8b96be93c405c74",
+ measurementId: "G-DC00FDPVXS"
 };
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-const status=document.getElementById("status");
-const button=document.getElementById("loginBtn");
+const result = document.getElementById("result");
+const loginBtn = document.getElementById("loginBtn");
 
-button.addEventListener("click",async()=>{
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-button.disabled=true;
-status.textContent="Checking...";
+loginBtn.addEventListener("click", async () => {
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
 
-try{
-const result=await signInWithEmailAndPassword(auth,email,password);
-const adminRef=doc(db,"admins",result.user.uid);
-const adminSnap=await getDoc(adminRef);
+ result.textContent = "जाँच हो रही है...";
+ loginBtn.disabled = true;
 
-if(!adminSnap.exists()){
-await signOut(auth);
-throw new Error("Admin record नहीं मिला।");
-}
+ try {
+  const userCredential =
+   await signInWithEmailAndPassword(auth,email,password);
 
-const data=adminSnap.data();
+  const uid = userCredential.user.uid;
 
-if(data.role!=="admin" || data.active!==true){
-await signOut(auth);
-throw new Error("इस अकाउंट को Admin अनुमति नहीं है।");
-}
+  const adminRef = doc(db,"admins",uid);
+  const adminSnap = await getDoc(adminRef);
 
-status.textContent="Admin Login सफल!";
+  if (!adminSnap.exists()) {
+   result.textContent =
+    "Admin Document नहीं मिला।\nUID: " + uid;
+   return;
+  }
 
-}catch(error){
-status.textContent="Login Error: "+error.message;
-}
-button.disabled=false;
+  const data = adminSnap.data();
+
+  const role = data.role;
+  const active = data.active;
+
+  result.textContent =
+   "Firebase Debug Report\n\n" +
+   "Login: SUCCESS\n" +
+   "UID: " + uid + "\n" +
+   "Document: EXISTS\n\n" +
+   "Role Value: " + String(role) + "\n" +
+   "Role Type: " + typeof role + "\n\n" +
+   "Active Value: " + String(active) + "\n" +
+   "Active Type: " + typeof active + "\n\n" +
+   "Role Check: " + String(role === "admin") + "\n" +
+   "Active Check: " + String(active === true) + "\n\n" +
+   "Admin Permission: " +
+   String(role === "admin" && active === true);
+
+ } catch(error) {
+  result.textContent =
+   "Login Error:\n" +
+   error.code + "\n" +
+   error.message;
+ } finally {
+  loginBtn.disabled = false;
+ }
 });
 </script>
+
 </body>
 </html>
