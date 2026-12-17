@@ -277,17 +277,48 @@ async function load(name){
  return cache[name];
 }
 
-window.refreshAll=async()=>{
- if(!adminUser)return;
- try{
+
+window.refreshAll = async () => {
+  if (!adminUser) return;
+
   msg("Loading data...");
-  const names=["Users","referralCodes","offers","tasks","submissions","wallet","withdrawals","companyPayments","youtubeVideos"];
-  await Promise.all(names.map(load));
+
+  const names = [
+    "Users",
+    "referralCodes",
+    "offers",
+    "tasks",
+    "submissions",
+    "wallet",
+    "withdrawals",
+    "companyPayments",
+    "youtubeVideos"
+  ];
+
+  const results = await Promise.allSettled(
+    names.map(async name => {
+      await load(name);
+      return name;
+    })
+  );
+
+  const failed = results
+    .map((r, i) => r.status === "rejected"
+      ? names[i] + ": " + r.reason.message
+      : null)
+    .filter(Boolean);
+
+  if (failed.length) {
+    console.error("Collection errors:", failed);
+    msg("Permission Error: " + failed.join(" | "));
+    return;
+  }
+
   renderAll();
   await loadSettings();
-  msg("Data refreshed.");
- }catch(e){console.error(e);msg("Data Error: "+e.message)}
+  msg("Data refreshed successfully.");
 };
+    
 
 function renderAll(){
  const users=rows("Users"), proofs=rows("submissions"), withdrawals=rows("withdrawals");
