@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EARNMITRA Admin Panel</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f2f6ff;color:#17233d}
@@ -29,6 +30,7 @@ small{color:#64748b}
 a{color:#1769e8}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -107,29 +109,17 @@ Company Referral Management
 
 <!-- EARNING APPS -->
 <section id="earningApps">
-
 <div class="card">
 <h3>कमाई वाली Apps जोड़ें</h3>
-
 <input type="hidden" id="earningAppId">
-
-<input id="earningAppName"
-placeholder="App Name (Zerodha, InCred आदि)">
-
-<input id="earningAppLink"
-placeholder="अपना Referral Link">
-
-<input id="earningAppReward"
-type="number" placeholder="Reward Amount ₹">
-
-<textarea id="earningAppInstructions"
-placeholder="Registration करने का तरीका और शर्तें"></textarea>
-
+<input id="earningAppName" placeholder="App Name">
+<input id="earningAppLink" placeholder="Referral Link">
+<input id="earningAppReward" type="number" placeholder="Reward Amount ₹">
+<textarea id="earningAppInstructions" placeholder="Registration करने का तरीका"></textarea>
 <select id="earningAppStatus">
 <option value="active">Active</option>
 <option value="inactive">Inactive</option>
 </select>
-
 <button id="saveEarningApp">Save App</button>
 <button id="clearEarningApp" class="secondary">Clear</button>
 </div>
@@ -140,36 +130,26 @@ placeholder="Registration करने का तरीका और शर्�
 <table>
 <thead>
 <tr>
-<th>App Name</th>
-<th>Referral Link</th>
-<th>Reward</th>
-<th>Status</th>
-<th>Action</th>
+<th>App Name</th><th>Referral Link</th><th>Reward</th><th>Status</th><th>Action</th>
 </tr>
 </thead>
 <tbody id="earningAppRows"></tbody>
 </table>
 </div>
 </div>
-
 </section>
 
 <!-- REFERRAL PROOFS -->
 <section id="proofs">
 <div class="card">
 <h3>Referral Proof Submissions</h3>
-<p>यहाँ Users द्वारा जमा किए गए App Registration Proof दिखाई देंगे।</p>
 <div class="tablewrap">
 <table>
 <thead>
 <tr>
-<th>Submitter</th>
-<th>App Name</th>
-<th>Customer Name</th>
-<th>Mobile Number</th>
-<th>Screenshot / Proof</th>
-<th>Status</th>
-<th>Action</th>
+<th>Submitter</th><th>App Name</th><th>Customer Name</th>
+<th>Mobile Number</th><th>Screenshot / Proof</th>
+<th>Status</th><th>Action</th>
 </tr>
 </thead>
 <tbody id="proofRows"></tbody>
@@ -210,17 +190,43 @@ placeholder="Registration करने का तरीका और शर्�
 
 <!-- WALLETS -->
 <section id="wallets">
+
 <div class="card">
-<h3>Wallets</h3>
+<h3>Add Test Balance</h3>
+<p>किसी User के Wallet में टेस्ट रकम जोड़ें।</p>
+
+<select id="testWalletUser">
+<option value="">Select User</option>
+</select>
+
+<input
+id="testBalanceAmount"
+type="number"
+min="1"
+step="0.01"
+placeholder="Amount ₹">
+
+<button id="addTestBalance">Add Balance</button>
+<p id="walletMsg"></p>
+</div>
+
+<div class="card">
+<h3>All User Wallets</h3>
 <div class="tablewrap">
 <table>
 <thead>
-<tr><th>User ID</th><th>Balance</th><th>Total Earned</th><th>Withdrawn</th></tr>
+<tr>
+<th>User ID</th>
+<th>Balance</th>
+<th>Total Earned</th>
+<th>Withdrawn</th>
+</tr>
 </thead>
 <tbody id="walletRows"></tbody>
 </table>
 </div>
 </div>
+
 </section>
 
 <!-- WITHDRAWALS -->
@@ -230,7 +236,10 @@ placeholder="Registration करने का तरीका और शर्�
 <div class="tablewrap">
 <table>
 <thead>
-<tr><th>User</th><th>Amount</th><th>UPI / Bank</th><th>Status</th><th>Action</th></tr>
+<tr>
+<th>User</th><th>Amount</th><th>UPI / Bank</th>
+<th>Status</th><th>Action</th>
+</tr>
 </thead>
 <tbody id="withdrawalRows"></tbody>
 </table>
@@ -251,11 +260,8 @@ placeholder="Registration करने का तरीका और शर्�
 <table>
 <thead>
 <tr>
-<th>Company</th>
-<th>Amount</th>
-<th>Owner 30%</th>
-<th>Reward Pool 70%</th>
-<th>Status</th>
+<th>Company</th><th>Amount</th><th>Owner 30%</th>
+<th>Reward Pool 70%</th><th>Status</th>
 </tr>
 </thead>
 <tbody id="paymentRows"></tbody>
@@ -333,7 +339,6 @@ const db = getFirestore(app);
 const ADMIN_UID = "Yeris2NYCrQA6ycdIW0VMSRkYDn1";
 
 const $ = id => document.getElementById(id);
-
 let data = {};
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({
@@ -356,7 +361,6 @@ return "";
 }
 
 async function verifyAdmin(user){
-
 if(!user || user.uid !== ADMIN_UID){
 throw Error("Admin account authorized nahi hai.");
 }
@@ -366,19 +370,13 @@ const snap = await getDoc(doc(db,"admins",user.uid));
 if(!snap.exists() ||
 snap.data().role !== "admin" ||
 snap.data().active !== true){
-
 throw Error("Admin permission active nahi hai.");
 }
 }
 
 async function load(name){
-
 const s = await getDocs(collection(db,name));
-
-return s.docs.map(d=>({
-id:d.id,
-...d.data()
-}));
+return s.docs.map(d=>({id:d.id,...d.data()}));
 }
 
 async function refreshAll(){
@@ -386,18 +384,10 @@ async function refreshAll(){
 $("msg").textContent = "Data load ho raha hai...";
 
 const names = [
-"Users",
-"referralCodes",
-"referrals",
-"offers",
-"submissions",
-"referralOfferSubmissions",
-"earningApps",
-"wallet",
-"withdrawals",
-"companyPayments",
-"youtubeVideos",
-"siteSettings"
+"Users","referralCodes","referrals","offers",
+"submissions","referralOfferSubmissions",
+"earningApps","wallet","withdrawals",
+"companyPayments","youtubeVideos","siteSettings"
 ];
 
 const results = await Promise.allSettled(names.map(load));
@@ -407,9 +397,7 @@ data[n] = results[i].status === "fulfilled"
 ? results[i].value : [];
 });
 
-const failed = names.filter((n,i)=>
-results[i].status === "rejected"
-);
+const failed = names.filter((n,i)=>results[i].status === "rejected");
 
 $("msg").textContent = failed.length
 ? "Kuch collections load nahi hue: " + failed.join(", ")
@@ -419,7 +407,6 @@ render();
 }
 
 function rows(id,html){
-
 $(id).innerHTML = html ||
 '<tr><td colspan="8">Koi record nahi mila.</td></tr>';
 }
@@ -523,7 +510,24 @@ rows("referralRows",data.referrals.map(r=>`
 </tr>
 `).join(""));
 
-/* WALLETS */
+/* WALLETS AND USER SELECT */
+
+const walletSelect = $("testWalletUser");
+const previousSelection = walletSelect.value;
+
+walletSelect.innerHTML =
+'<option value="">Select User</option>' +
+data.Users.map(u=>`
+<option value="${esc(u.id)}">
+${esc(u.name||u.Name||"User")} -
+${esc(u.phone||u.Phone||"")} -
+${esc(u.id)}
+</option>
+`).join("");
+
+if(data.Users.some(u=>u.id===previousSelection)){
+walletSelect.value = previousSelection;
+}
 
 rows("walletRows",data.wallet.map(w=>`
 <tr>
@@ -554,7 +558,7 @@ ${w.status==="pending"
 /* COMPANY PAYMENTS */
 
 rows("paymentRows",data.companyPayments.map(p=>{
-let a = Number(p.amount)||0;
+let a=Number(p.amount)||0;
 return `
 <tr>
 <td>${esc(p.companyName||p.company)}</td>
@@ -574,13 +578,67 @@ $("videoRows").innerHTML = data.youtubeVideos.map(v=>`
 <button class="danger" onclick="removeVideo('${v.id}')">Delete</button>
 </p>
 `).join("");
+
 }
+
+/* ADD TEST BALANCE */
+
+$("addTestBalance").onclick = async()=>{
+
+try{
+
+const uid = $("testWalletUser").value;
+const amount = Number($("testBalanceAmount").value);
+
+if(!uid){
+alert("Pehle User select karein.");
+return;
+}
+
+if(!Number.isFinite(amount)||amount<=0){
+alert("Sahi amount bharein.");
+return;
+}
+
+if(!confirm(
+"Kya aap "+money(amount)+" TEST balance add karna chahte hain?"
+)){
+return;
+}
+
+const walletRef = doc(db,"wallet",uid);
+const walletSnap = await getDoc(walletRef);
+
+if(!walletSnap.exists()){
+alert("Is User ka Wallet Document nahi mila. Pehle User Panel se Wallet create karein.");
+return;
+}
+
+const oldBalance = Number(walletSnap.data().balance)||0;
+
+await updateDoc(walletRef,{
+balance:oldBalance+amount,
+lastAdminAdjustment:amount,
+lastAdminAdjustmentAt:serverTimestamp(),
+lastAdminAdjustmentBy:auth.currentUser.uid
+});
+
+$("testBalanceAmount").value="";
+$("walletMsg").textContent=money(amount)+" Test Balance successfully added.";
+
+await refreshAll();
+
+}catch(error){
+$("walletMsg").textContent=error.message;
+alert("Error: "+error.message);
+}
+
+};
 
 /* EDIT COMPANY OFFER */
 
-window.editOffer = id => {
-
-let o = data.offers.find(x=>x.id===id);
+window.editOffer = id=>{
+let o=data.offers.find(x=>x.id===id);
 if(!o)return;
 
 $("offerId").value=id;
@@ -590,23 +648,20 @@ $("referralUrl").value=o.referralUrl||"";
 $("reward").value=o.reward||0;
 $("instructions").value=o.instructions||o.description||"";
 $("offerStatus").value=o.status||"active";
-
 };
 
 /* DELETE COMPANY OFFER */
 
-window.removeOffer = async id => {
-
+window.removeOffer = async id=>{
 if(confirm("Offer delete karein?")){
 await deleteDoc(doc(db,"offers",id));
 await refreshAll();
 }
-
 };
 
 /* SAVE COMPANY OFFER */
 
-$("saveOffer").onclick = async()=>{
+$("saveOffer").onclick=async()=>{
 
 const id=$("offerId").value;
 
@@ -620,8 +675,13 @@ status:$("offerStatus").value,
 updatedAt:serverTimestamp()
 };
 
-if(!record.companyName || !safeUrl(record.referralUrl)){
+if(!record.companyName||!safeUrl(record.referralUrl)){
 alert("Company name aur valid referral link bharein.");
+return;
+}
+
+if(record.reward<0){
+alert("Reward amount sahi bharein.");
 return;
 }
 
@@ -629,28 +689,23 @@ if(id){
 await updateDoc(doc(db,"offers",id),record);
 }else{
 await addDoc(collection(db,"offers"),{
-...record,
-createdAt:serverTimestamp()
+...record,createdAt:serverTimestamp()
 });
 }
 
 $("clearOffer").click();
 await refreshAll();
-
 };
 
 $("clearOffer").onclick=()=>{
-
 ["offerId","companyName","offerTitle","referralUrl",
 "reward","instructions"].forEach(id=>$(id).value="");
-
 $("offerStatus").value="active";
 };
 
 /* EARNING APP EDIT */
 
-window.editEarningApp = id => {
-
+window.editEarningApp=id=>{
 const o=data.earningApps.find(x=>x.id===id);
 if(!o)return;
 
@@ -660,38 +715,33 @@ $("earningAppLink").value=o.referralLink||"";
 $("earningAppReward").value=o.reward||0;
 $("earningAppInstructions").value=o.instructions||"";
 $("earningAppStatus").value=o.status||"active";
-
 };
 
 /* EARNING APP DELETE */
 
-window.removeEarningApp = async id => {
-
+window.removeEarningApp=async id=>{
 if(confirm("Ye Earning App delete karein?")){
 await deleteDoc(doc(db,"earningApps",id));
 await refreshAll();
 }
-
 };
 
 /* EARNING APP SAVE */
 
-$("saveEarningApp").onclick = async()=>{
+$("saveEarningApp").onclick=async()=>{
 
 const id=$("earningAppId").value;
 
 const record={
-
 appName:$("earningAppName").value.trim(),
 referralLink:$("earningAppLink").value.trim(),
 reward:Number($("earningAppReward").value)||0,
 instructions:$("earningAppInstructions").value.trim(),
 status:$("earningAppStatus").value,
 updatedAt:serverTimestamp()
-
 };
 
-if(!record.appName || !safeUrl(record.referralLink)){
+if(!record.appName||!safeUrl(record.referralLink)){
 alert("App Name aur valid Referral Link bharein.");
 return;
 }
@@ -702,40 +752,28 @@ return;
 }
 
 if(id){
-
 await updateDoc(doc(db,"earningApps",id),record);
-
 }else{
-
 await addDoc(collection(db,"earningApps"),{
-...record,
-createdAt:serverTimestamp()
+...record,createdAt:serverTimestamp()
 });
-
 }
 
 $("clearEarningApp").click();
 await refreshAll();
-
 };
 
 $("clearEarningApp").onclick=()=>{
-
 [
-"earningAppId",
-"earningAppName",
-"earningAppLink",
-"earningAppReward",
-"earningAppInstructions"
+"earningAppId","earningAppName","earningAppLink",
+"earningAppReward","earningAppInstructions"
 ].forEach(id=>$(id).value="");
-
 $("earningAppStatus").value="active";
-
 };
 
 /* PROOF APPROVE / REJECT */
 
-window.setProof = async(id,status)=>{
+window.setProof=async(id,status)=>{
 
 if(!confirm("Proof ko "+status+" mark karein?"))return;
 
@@ -746,12 +784,11 @@ reviewedBy:auth.currentUser.uid
 });
 
 await refreshAll();
-
 };
 
 /* WITHDRAWAL STATUS */
 
-window.withdrawStatus = async(id,status)=>{
+window.withdrawStatus=async(id,status)=>{
 
 if(!confirm("Withdrawal status change karein?"))return;
 
@@ -761,40 +798,30 @@ updatedAt:serverTimestamp()
 });
 
 await refreshAll();
-
 };
 
 /* DELETE VIDEO */
 
-window.removeVideo = async id=>{
-
+window.removeVideo=async id=>{
 if(confirm("Video delete karein?")){
 await deleteDoc(doc(db,"youtubeVideos",id));
 await refreshAll();
 }
-
 };
 
 /* LOGIN */
 
 $("loginBtn").onclick=async()=>{
-
 try{
-
 await signInWithEmailAndPassword(
 auth,
 $("email").value.trim(),
 $("password").value
 );
-
 $("loginMsg").textContent="Login successful";
-
 }catch(e){
-
 $("loginMsg").textContent=e.message;
-
 }
-
 };
 
 $("logoutBtn").onclick=()=>signOut(auth);
@@ -812,7 +839,6 @@ return;
 }
 
 await addDoc(collection(db,"companyPayments"),{
-
 companyName:$("payCompany").value.trim(),
 amount,
 note:$("payNote").value.trim(),
@@ -820,11 +846,9 @@ ownerShare:amount*.3,
 rewardPool:amount*.7,
 status:"recorded",
 createdAt:serverTimestamp()
-
 });
 
 await refreshAll();
-
 };
 
 /* YOUTUBE VIDEO */
@@ -833,19 +857,15 @@ $("addVideo").onclick=async()=>{
 
 if(!$("videoTitle").value.trim()||
 !safeUrl($("videoUrl").value.trim())){
-
 alert("Video title aur valid link bharein.");
 return;
-
 }
 
 await addDoc(collection(db,"youtubeVideos"),{
-
 title:$("videoTitle").value.trim(),
 url:$("videoUrl").value.trim(),
 description:$("videoDesc").value.trim(),
 createdAt:serverTimestamp()
-
 });
 
 $("videoTitle").value="";
@@ -853,7 +873,6 @@ $("videoUrl").value="";
 $("videoDesc").value="";
 
 await refreshAll();
-
 };
 
 /* SETTINGS */
@@ -861,69 +880,4 @@ await refreshAll();
 $("saveSettings").onclick=async()=>{
 
 await setDoc(doc(db,"siteSettings","main"),{
-
-youtubeChannel:$("ytChannel").value.trim(),
-telegramChannel:$("telegramChannel").value.trim(),
-telegramSupport:$("telegramSupport").value.trim(),
-adminUpi:$("adminUpi").value.trim()
-
-},{merge:true});
-
-alert("Settings saved.");
-
-};
-
-/* NAVIGATION */
-
-document.querySelectorAll("nav button").forEach(btn=>{
-
-btn.onclick=()=>{
-
-document.querySelectorAll("section").forEach(s=>
-s.classList.remove("active")
-);
-
-$(btn.dataset.tab).classList.add("active");
-
-};
-
-});
-
-/* AUTH CHECK */
-
-onAuthStateChanged(auth,async user=>{
-
-if(!user){
-
-$("loginBox").style.display="block";
-$("app").style.display="none";
-return;
-
-}
-
-try{
-
-await verifyAdmin(user);
-
-$("loginBox").style.display="none";
-$("app").style.display="block";
-$("adminEmail").textContent=user.email||"Admin";
-
-await refreshAll();
-
-}catch(e){
-
-$("loginBox").style.display="block";
-$("app").style.display="none";
-$("loginMsg").textContent=e.message;
-
-await signOut(auth);
-
-}
-
-});
-
-</script>
-</body>
-  </html>
-  
+youtubeChannel:$("ytChanne
