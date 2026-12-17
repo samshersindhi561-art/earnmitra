@@ -9,20 +9,20 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f2f6ff;color:#17233d}
 header{background:#1769e8;color:white;padding:18px;text-align:center}
-main{max-width:1100px;margin:auto;padding:15px}
-.card{background:white;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 2px 10px #0001}
+main{max-width:1100px;margin:auto;padding:12px}
+.card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 10px #0001}
 input,textarea,select{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccd5e5;border-radius:7px}
 button{border:0;border-radius:7px;padding:10px 13px;background:#1769e8;color:white;margin:3px;cursor:pointer}
 .danger{background:#d93025}.green{background:#16834b}.gray{background:#64748b}
 nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
 nav button{background:#e3edff;color:#1769e8}
-.page{display:none}.active{display:block}
+.page{display:none}.page.active{display:block}
+.tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{padding:9px;border-bottom:1px solid #e4e8ef;text-align:left;font-size:13px}
-.tablewrap{overflow-x:auto}
-.stat{display:inline-block;background:#eaf1ff;padding:12px;border-radius:8px;margin:4px;min-width:125px}
-small{color:#68758b}
+.stat{display:inline-block;background:#eaf1ff;padding:12px;border-radius:8px;margin:4px;min-width:120px}
 #msg{padding:10px;color:#1769e8;overflow-wrap:anywhere}
+small{color:#68758b}
 </style>
 </head>
 <body>
@@ -32,36 +32,37 @@ small{color:#68758b}
 </header>
 
 <main>
-<div id="msg"></div>
+<div id="msg">Please login.</div>
 
 <section id="loginBox" class="card">
 <h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
-<button onclick="adminLogin()">Login</button>
+<button id="loginBtn">Login</button>
 </section>
 
 <section id="panel" style="display:none">
 <nav>
-<button onclick="show('dashboard')">Dashboard</button>
-<button onclick="show('users')">Users</button>
-<button onclick="show('referrals')">Referrals</button>
-<button onclick="show('offers')">Offers</button>
-<button onclick="show('tasks')">Tasks</button>
-<button onclick="show('proofs')">Proofs</button>
-<button onclick="show('wallets')">Wallets</button>
-<button onclick="show('withdrawals')">Withdrawals</button>
-<button onclick="show('payments')">Company Payments</button>
-<button onclick="show('videos')">YouTube</button>
-<button onclick="show('settings')">Settings</button>
-<button class="danger" onclick="adminLogout()">Logout</button>
+<button data-page="dashboard">Dashboard</button>
+<button data-page="users">Users</button>
+<button data-page="referrals">Referrals</button>
+<button data-page="offers">Offers</button>
+<button data-page="tasks">Tasks</button>
+<button data-page="proofs">Proofs</button>
+<button data-page="wallets">Wallets</button>
+<button data-page="withdrawals">Withdrawals</button>
+<button data-page="payments">Company Payments</button>
+<button data-page="videos">YouTube</button>
+<button data-page="settings">Settings</button>
+<button id="logoutBtn" class="danger">Logout</button>
 </nav>
 
 <section id="dashboard" class="page active">
 <div class="card">
 <h2>Dashboard</h2>
 <div id="stats"></div>
-<button onclick="refreshAll()">Refresh Data</button>
+<button id="refreshBtn">Refresh Data</button>
+<div id="collectionErrors"></div>
 </div>
 </section>
 
@@ -79,7 +80,7 @@ small{color:#68758b}
 <div class="card">
 <h2>Referral Management</h2>
 <div class="tablewrap"><table>
-<thead><tr><th>Referral Code</th><th>User ID</th><th>Name</th><th>Status</th></tr></thead>
+<thead><tr><th>Code</th><th>User ID</th><th>Name</th><th>Status</th></tr></thead>
 <tbody id="referralRows"></tbody>
 </table></div>
 </div>
@@ -93,7 +94,7 @@ small{color:#68758b}
 <textarea id="offerDesc" placeholder="Description"></textarea>
 <input id="offerReward" type="number" placeholder="Reward ₹">
 <select id="offerStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
-<button onclick="saveOffer()">Save Offer</button>
+<button id="saveOfferBtn">Save Offer</button>
 </div>
 <div class="card"><h3>All Offers</h3><div id="offerRows"></div></div>
 </section>
@@ -106,7 +107,7 @@ small{color:#68758b}
 <textarea id="taskDesc" placeholder="Description"></textarea>
 <input id="taskReward" type="number" placeholder="Reward ₹">
 <select id="taskStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
-<button onclick="saveTask()">Save Task</button>
+<button id="saveTaskBtn">Save Task</button>
 </div>
 <div class="card"><h3>All Tasks</h3><div id="taskRows"></div></div>
 </section>
@@ -118,7 +119,7 @@ small{color:#68758b}
 <thead><tr><th>User ID</th><th>Task ID</th><th>Reward</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="proofRows"></tbody>
 </table></div>
-<small>Approve/Reject यहाँ केवल proof का status बदलेगा। Wallet में Reward नहीं डालेगा।</small>
+<small>यहाँ approve/reject केवल proof status बदलेगा। इससे Wallet में पैसे नहीं जुड़ेंगे।</small>
 </div>
 </section>
 
@@ -136,10 +137,10 @@ small{color:#68758b}
 <div class="card">
 <h2>Withdrawal Requests</h2>
 <div class="tablewrap"><table>
-<thead><tr><th>User ID</th><th>Amount</th><th>UPI ID</th><th>Status</th><th>Action</th></tr></thead>
+<thead><tr><th>User ID</th><th>Amount</th><th>UPI</th><th>Bank Details</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="withdrawRows"></tbody>
 </table></div>
-<small>Status बदलने से वास्तविक UPI/Bank भुगतान नहीं होता। भुगतान अलग से करना होगा।</small>
+<small>यहाँ status बदलने से बैंक/UPI भुगतान नहीं होगा। वास्तविक भुगतान आपको अपने बैंक/UPI ऐप से करना होगा।</small>
 </div>
 </section>
 
@@ -150,17 +151,17 @@ small{color:#68758b}
 <input id="payUserName" placeholder="User Name">
 <input id="payPhone" placeholder="User Phone">
 <input id="payReferral" placeholder="Referral Code">
-<input id="paySponsor" placeholder="Sponsor / Referrer UID">
+<input id="paySponsor" placeholder="Sponsor UID">
 <input id="payCompany" placeholder="Company Name">
 <input id="payTask" placeholder="Task / Offer Name">
-<input id="payAmount" type="number" min="0" step="0.01" placeholder="Company से मिली रकम ₹">
-<input id="payReference" placeholder="Company Payment Reference / Transaction ID">
-<button onclick="savePayment()">Save Company Payment</button>
+<input id="payAmount" type="number" min="0" step="0.01" placeholder="Received Amount ₹">
+<input id="payReference" placeholder="Payment Reference">
+<button id="savePaymentBtn">Save Company Payment</button>
 </div>
 <div class="card">
 <h2>Company Payment Records</h2>
 <div class="tablewrap"><table>
-<thead><tr><th>User / UID</th><th>Company / Task</th><th>Received</th><th>30% Owner</th><th>70% Reward Pool</th><th>Status</th><th>Action</th></tr></thead>
+<thead><tr><th>User / UID</th><th>Company / Task</th><th>Received</th><th>30% Owner</th><th>70% Pool</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="paymentRows"></tbody>
 </table></div>
 </div>
@@ -169,11 +170,11 @@ small{color:#68758b}
 <section id="videos" class="page">
 <div class="card">
 <h2>YouTube Video Management</h2>
-<input id="videoId" placeholder="Video Document ID (blank for new)">
+<input id="videoId" placeholder="Video ID (blank for new)">
 <input id="videoTitle" placeholder="Video Title">
-<input id="videoUrl" placeholder="YouTube Video URL">
+<input id="videoUrl" placeholder="YouTube URL">
 <select id="videoStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
-<button onclick="saveVideo()">Save Video</button>
+<button id="saveVideoBtn">Save Video</button>
 <div id="videoRows"></div>
 </div>
 </section>
@@ -185,13 +186,13 @@ small{color:#68758b}
 <input id="channelUrl" placeholder="YouTube Channel URL">
 <input id="telegramChannel" placeholder="Telegram Channel Link">
 <input id="telegramSupport" placeholder="Telegram Support Link / ID">
-<h3>Admin Payout Details (Private)</h3>
+<h3>Admin Payout Details</h3>
 <input id="adminUpi" placeholder="Admin UPI ID">
-<input id="bankHolder" placeholder="Bank Account Holder">
+<input id="bankHolder" placeholder="Account Holder">
 <input id="bankName" placeholder="Bank Name">
 <input id="bankAccount" placeholder="Bank Account Number">
 <input id="bankIfsc" placeholder="IFSC Code">
-<button onclick="saveSettings()">Save Settings</button>
+<button id="saveSettingsBtn">Save Settings</button>
 </div>
 </section>
 </section>
@@ -223,325 +224,270 @@ const db=getFirestore(app);
 let adminUser=null;
 let cache={};
 
-function msg(t){document.getElementById("msg").textContent=t}
-function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function money(v){return "₹"+Number(v||0).toFixed(2)}
-function rows(name){return cache[name]||[]}
-
-window.adminLogin=async()=>{
- try{
-  msg("Checking Admin...");
-  const r=await signInWithEmailAndPassword(auth,email.value.trim(),password.value);
-  await verifyAdmin(r.user);
- }catch(e){console.error(e);msg("Login Error: "+e.message)}
-};
-
-async function verifyAdmin(user){
- const snap=await getDoc(doc(db,"admins",user.uid));
- if(!snap.exists()||String(snap.data().role||"").trim().toLowerCase()!=="admin"||snap.data().active!==true){
-  await signOut(auth);
-  msg("Access denied. This account is not an active Admin.");
-  return;
- }
- adminUser=user;
- loginBox.style.display="none";
- panel.style.display="block";
- msg("Admin login successful.");
- await refreshAll();
-}
-
-onAuthStateChanged(auth,async user=>{
- if(user){
-  try{await verifyAdmin(user)}catch(e){console.error(e);msg("Admin verification failed: "+e.message)}
- }
-});
-
-window.adminLogout=async()=>{
- await signOut(auth);
- adminUser=null;
- panel.style.display="none";
- loginBox.style.display="block";
- msg("Logged out.");
-};
-
-window.show=(id)=>{
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-};
+const $=id=>document.getElementById(id);
+const msg=t=>{$("msg").textContent=t};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"₹"+Number(v||0).toFixed(2);
+const rows=name=>cache[name]||[];
 
 async function load(name){
  const snap=await getDocs(collection(db,name));
- alert("ADMIN TEST: UID=" + user.uid + " | Exists=" + snap.exists() + " | Role=" + (snap.data()?.role || "missing") + " | Active=" + snap.data()?.active);
  cache[name]=snap.docs.map(d=>({id:d.id,...d.data()}));
  return cache[name];
 }
 
-
-window.refreshAll = async () => {
-  if (!adminUser) return;
-
-  msg("Loading data...");
-
-  const names = [
-    "Users",
-    "referralCodes",
-    "offers",
-    "tasks",
-    "submissions",
-    "wallet",
-    "withdrawals",
-    "companyPayments",
-    "youtubeVideos"
-  ];
-
-  const results = await Promise.allSettled(
-    names.map(async name => {
-      await load(name);
-      return name;
-    })
-  );
-
-  const failed = results
-    .map((r, i) => r.status === "rejected"
-      ? names[i] + ": " + r.reason.message
-      : null)
-    .filter(Boolean);
-
-  if (failed.length) {
-    console.error("Collection errors:", failed);
-    msg("Permission Error: " + failed.join(" | "));
-    return;
-  }
-
-  renderAll();
-  await loadSettings();
-  msg("Data refreshed successfully.");
-};
-    
-
-function renderAll(){
- const users=rows("Users"), proofs=rows("submissions"), withdrawals=rows("withdrawals");
- const active=users.filter(x=>x.status==="active").length;
- const pending=users.filter(x=>x.status!=="active").length;
- stats.innerHTML=`
- <span class="stat">Total Users<br><b>${users.length}</b></span>
- <span class="stat">Active<br><b>${active}</b></span>
- <span class="stat">Pending<br><b>${pending}</b></span>
- <span class="stat">Offers<br><b>${rows("offers").length}</b></span>
- <span class="stat">Tasks<br><b>${rows("tasks").length}</b></span>
- <span class="stat">Pending Proofs<br><b>${proofs.filter(x=>x.status==="pending").length}</b></span>
- <span class="stat">Pending Withdrawals<br><b>${withdrawals.filter(x=>x.status==="pending").length}</b></span>`;
-
- usersRows.innerHTML=users.map(u=>`<tr>
- <td>${esc(u.name||u.Name)}</td><td>${esc(u.phone||u.Phone)}</td>
- <td>${esc(u.id)}</td><td>${esc(u.referralCode)}</td><td>${esc(u.status||"pending")}</td>
- <td><button class="green" onclick="userStatus('${esc(u.id)}','active')">Approve</button>
- <button class="danger" onclick="userStatus('${esc(u.id)}','rejected')">Reject</button></td></tr>`).join("");
-
- referralRows.innerHTML=rows("referralCodes").map(r=>`<tr>
- <td>${esc(r.id)}</td><td>${esc(r.userId)}</td><td>${esc(r.name)}</td><td>${esc(r.status)}</td></tr>`).join("");
-
- offerRows.innerHTML=rows("offers").map(o=>`<p><b>${esc(o.title)}</b> — ${money(o.reward)} — ${esc(o.status)}
- <button onclick="editOffer('${esc(o.id)}')">Edit</button>
- <button class="danger" onclick="removeItem('offers','${esc(o.id)}')">Delete</button></p>`).join("");
-
- taskRows.innerHTML=rows("tasks").map(t=>`<p><b>${esc(t.title)}</b> — ${money(t.reward)} — ${esc(t.status)}
- <button onclick="editTask('${esc(t.id)}')">Edit</button>
- <button class="danger" onclick="removeItem('tasks','${esc(t.id)}')">Delete</button></p>`).join("");
-
- proofRows.innerHTML=proofs.map(p=>`<tr><td>${esc(p.userId)}</td><td>${esc(p.taskId)}</td>
- <td>${money(p.reward)}</td><td>${p.proofUrl?`<a href="${esc(p.proofUrl)}" target="_blank">View Proof</a>`:"Not provided"}</td>
- <td>${esc(p.status)}</td><td><button class="green" onclick="proofStatus('${esc(p.id)}','approved')">Approve</button>
- <button class="danger" onclick="proofStatus('${esc(p.id)}','rejected')">Reject</button></td></tr>`).join("");
-
- walletRows.innerHTML=rows("wallet").map(w=>`<tr><td>${esc(w.userId||w.id)}</td>
- <td>${money(w.balance)}</td><td>${money(w.totalEarned)}</td><td>${money(w.totalWithdrawn)}</td></tr>`).join("");
-
- withdrawRows.innerHTML=withdrawals.map(w=>`<tr><td>${esc(w.userId)}</td><td>${money(w.amount)}</td>
- <td>${esc(w.upiId)}</td><td>${esc(w.status)}</td><td>
- <button class="green" onclick="withdrawStatus('${esc(w.id)}','approved')">Approve</button>
- <button class="danger" onclick="withdrawStatus('${esc(w.id)}','rejected')">Reject</button></td></tr>`).join("");
-
- paymentRows.innerHTML=rows("companyPayments").map(p=>`<tr>
- <td>${esc(p.userName)}<br><small>${esc(p.userId)}</small></td>
- <td>${esc(p.company)}<br>${esc(p.task)}</td>
- <td>${money(p.amount)}</td><td>${money(p.ownerShare)}</td><td>${money(p.rewardPool)}</td>
- <td>${esc(p.status)}</td><td>${p.status==="pending"?`<button class="green" onclick="confirmPayment('${esc(p.id)}')">Confirm Received</button>`:"Confirmed"}</td>
- </tr>`).join("");
-
- videoRows.innerHTML=rows("youtubeVideos").map(v=>`<p><b>${esc(v.title)}</b> — ${esc(v.status)}
- <a href="${esc(v.url)}" target="_blank">Open</a>
- <button onclick="editVideo('${esc(v.id)}')">Edit</button>
- <button class="danger" onclick="removeItem('youtubeVideos','${esc(v.id)}')">Delete</button></p>`).join("");
+function show(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(name).classList.add("active");
 }
 
-window.userStatus=async(uid,status)=>{
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.addEventListener("click",()=>show(b.dataset.page));
+});
+
+async function verifyAdmin(user){
+ msg("Checking Admin permissions...");
  try{
-  const u=rows("Users").find(x=>x.id===uid);
-  await updateDoc(doc(db,"Users",uid),{status});
-  if(u?.referralCode){
-   await setDoc(doc(db,"referralCodes",u.referralCode),{
-    userId:uid,name:u.name||u.Name||"",status
-   },{merge:true});
+  const snap=await getDoc(doc(db,"admins",user.uid));
+  if(!snap.exists()){
+   msg("Admin document not found for UID: "+user.uid);
+   await signOut(auth);
+   return;
   }
-  msg("User status updated: "+status);
-  await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-
-window.proofStatus=async(id,status)=>{
- if(!confirm("Change proof status to "+status+"?"))return;
- try{
-  await updateDoc(doc(db,"submissions",id),{status,reviewedAt:new Date().toISOString(),reviewedBy:adminUser.uid});
-  msg("Proof status updated. Wallet was not credited.");
-  await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-
-window.withdrawStatus=async(id,status)=>{
- if(!confirm("Change withdrawal status to "+status+"?"))return;
- try{
-  await updateDoc(doc(db,"withdrawals",id),{status,reviewedAt:new Date().toISOString(),reviewedBy:adminUser.uid});
-  msg("Withdrawal status updated. This does not send money.");
-  await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-
-window.saveOffer=async()=>{
- try{
-  const id=offerId.value.trim()||doc(collection(db,"offers")).id;
-  await setDoc(doc(db,"offers",id),{
-   title:offerTitle.value.trim(),description:offerDesc.value.trim(),
-   reward:Number(offerReward.value),status:offerStatus.value,
-   updatedAt:new Date().toISOString()
-  },{merge:true});
-  msg("Offer saved.");await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-window.editOffer=(id)=>{
- const o=rows("offers").find(x=>x.id===id);if(!o)return;
- offerId.value=id;offerTitle.value=o.title||"";offerDesc.value=o.description||"";
- offerReward.value=o.reward||0;offerStatus.value=o.status||"active";show("offers");
-};
-
-window.saveTask=async()=>{
- try{
-  const id=taskId.value.trim()||doc(collection(db,"tasks")).id;
-  await setDoc(doc(db,"tasks",id),{
-   title:taskTitle.value.trim(),description:taskDesc.value.trim(),
-   reward:Number(taskReward.value),status:taskStatus.value,
-   updatedAt:new Date().toISOString()
-  },{merge:true});
-  msg("Task saved.");await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-window.editTask=(id)=>{
- const t=rows("tasks").find(x=>x.id===id);if(!t)return;
- taskId.value=id;taskTitle.value=t.title||"";taskDesc.value=t.description||"";
- taskReward.value=t.reward||0;taskStatus.value=t.status||"active";show("tasks");
-};
-
-window.removeItem=async(name,id)=>{
- if(!confirm("Are you sure? This will permanently delete this record."))return;
- try{await deleteDoc(doc(db,name,id));msg("Record deleted.");await refreshAll()}
- catch(e){msg("Error: "+e.message)}
-};
-
-window.savePayment=async()=>{
- try{
-  const amount=Number(payAmount.value);
-  if(!payUserId.value.trim()||!payCompany.value.trim()||!Number.isFinite(amount)||amount<=0){
-   msg("Enter User UID, Company Name and a valid received amount.");return;
+  const data=snap.data();
+  if(String(data.role||"").trim().toLowerCase()!=="admin"||data.active!==true){
+   msg("Admin role/active value is incorrect.");
+   await signOut(auth);
+   return;
   }
-  const id=doc(collection(db,"companyPayments")).id;
-  const ownerShare=Number((amount*.30).toFixed(2));
-  const rewardPool=Number((amount*.70).toFixed(2));
-  await setDoc(doc(db,"companyPayments",id),{
-   userId:payUserId.value.trim(),
-   userName:payUserName.value.trim(),
-   phone:payPhone.value.trim(),
-   referralCode:payReferral.value.trim(),
-   sponsorId:paySponsor.value.trim(),
-   company:payCompany.value.trim(),
-   task:payTask.value.trim(),
-   amount,ownerShare,rewardPool,
-   reference:payReference.value.trim(),
-   status:"pending",
-   createdAt:new Date().toISOString(),
-   createdBy:adminUser.uid
-  });
-  msg("Payment record saved as Pending. No wallet credit has occurred.");
-  payAmount.value="";await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-
-window.confirmPayment=async(id)=>{
- const p=rows("companyPayments").find(x=>x.id===id);if(!p)return;
- if(p.status!=="pending"){msg("This payment is not pending.");return}
- if(!confirm("Confirm that ₹"+p.amount+" was actually received from "+p.company+"?"))return;
- try{
-  await updateDoc(doc(db,"companyPayments",id),{
-   status:"received",
-   confirmedAt:new Date().toISOString(),
-   confirmedBy:adminUser.uid
-  });
-  msg("Company payment marked Received. 30% and 70% are recorded; no wallet credit was made.");
+  adminUser=user;
+  $("loginBox").style.display="none";
+  $("panel").style.display="block";
+  msg("Admin verified. Loading data...");
   await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
+ }catch(e){
+  console.error(e);
+  msg("Admin verification error: "+e.code+" | "+e.message);
+ }
+}
 
-window.saveVideo=async()=>{
+$("loginBtn").addEventListener("click",async()=>{
  try{
-  const id=videoId.value.trim()||doc(collection(db,"youtubeVideos")).id;
-  await setDoc(doc(db,"youtubeVideos",id),{
-   title:videoTitle.value.trim(),url:videoUrl.value.trim(),
-   status:videoStatus.value,updatedAt:new Date().toISOString()
-  },{merge:true});
-  msg("Video saved.");await refreshAll();
- }catch(e){msg("Error: "+e.message)}
-};
-window.editVideo=(id)=>{
- const v=rows("youtubeVideos").find(x=>x.id===id);if(!v)return;
- videoId.value=id;videoTitle.value=v.title||"";videoUrl.value=v.url||"";
- videoStatus.value=v.status||"active";show("videos");
-};
+  msg("Logging in...");
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){
+  msg("Login Error: "+e.code+" | "+e.message);
+ }
+});
+
+onAuthStateChanged(auth,async user=>{
+ if(user){
+  await verifyAdmin(user);
+ }else{
+  adminUser=null;
+  $("loginBox").style.display="block";
+  $("panel").style.display="none";
+ }
+});
+
+$("logoutBtn").addEventListener("click",()=>signOut(auth));
+$("refreshBtn").addEventListener("click",refreshAll);
+
+async function refreshAll(){
+ if(!adminUser)return;
+ msg("Loading collections...");
+ const names=["Users","referralCodes","offers","tasks","submissions","wallet","withdrawals","companyPayments","youtubeVideos"];
+ const results=await Promise.allSettled(names.map(n=>load(n)));
+ const failed=results.map((r,i)=>r.status==="rejected"?names[i]+": "+(r.reason.code||r.reason.message):null).filter(Boolean);
+ if(failed.length){
+  $("collectionErrors").textContent="Failed: "+failed.join(" || ");
+  msg("कुछ Collections load नहीं हुए। नीचे पूरा error देखें।");
+ }else{
+  $("collectionErrors").textContent="All 9 collections loaded successfully.";
+  msg("Data loaded successfully.");
+ }
+ renderAll();
+ await loadSettings();
+}
+
+function renderAll(){
+ const users=rows("Users");
+ $("stats").innerHTML=[
+  ["Total Users",users.length],
+  ["Active Users",users.filter(x=>x.status==="active"||x.status==="approved").length],
+  ["Pending Users",users.filter(x=>x.status==="pending").length],
+  ["Total Wallet Balance",money(rows("wallet").reduce((a,x)=>a+Number(x.balance||0),0))]
+ ].map(x=>`<div class="stat"><b>${esc(x[0])}</b><br>${esc(x[1])}</div>`).join("");
+
+ $("usersRows").innerHTML=users.map(x=>`<tr>
+ <td>${esc(x.name||x.Name)}</td><td>${esc(x.phone||x.Phone)}</td>
+ <td>${esc(x.id)}</td><td>${esc(x.referralCode)}</td><td>${esc(x.status)}</td>
+ <td><button data-user="${esc(x.id)}" data-status="active">Approve</button>
+ <button class="danger" data-user="${esc(x.id)}" data-status="rejected">Reject</button></td></tr>`).join("");
+
+ $("referralRows").innerHTML=rows("referralCodes").map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.userId)}</td><td>${esc(x.name)}</td><td>${esc(x.status)}</td></tr>`).join("");
+
+ $("offerRows").innerHTML=rows("offers").map(x=>`<p>${esc(x.title)} | ${money(x.reward)} | ${esc(x.status)}
+ <button data-edit-offer="${esc(x.id)}">Edit</button>
+ <button class="danger" data-delete-offer="${esc(x.id)}">Delete</button></p>`).join("");
+
+ $("taskRows").innerHTML=rows("tasks").map(x=>`<p>${esc(x.title)} | ${money(x.reward)} | ${esc(x.status)}
+ <button data-edit-task="${esc(x.id)}">Edit</button>
+ <button class="danger" data-delete-task="${esc(x.id)}">Delete</button></p>`).join("");
+
+ $("proofRows").innerHTML=rows("submissions").map(x=>`<tr><td>${esc(x.userId)}</td><td>${esc(x.taskId)}</td><td>${money(x.reward)}</td><td>${x.proofUrl?`<a href="${esc(x.proofUrl)}" target="_blank">View</a>`:"No link"}</td><td>${esc(x.status)}</td><td><button data-proof="${esc(x.id)}" data-status="approved">Approve</button><button class="danger" data-proof="${esc(x.id)}" data-status="rejected">Reject</button></td></tr>`).join("");
+
+ $("walletRows").innerHTML=rows("wallet").map(x=>`<tr><td>${esc(x.userId||x.id)}</td><td>${money(x.balance)}</td><td>${money(x.totalEarned)}</td><td>${money(x.totalWithdrawn)}</td></tr>`).join("");
+
+ $("withdrawRows").innerHTML=rows("withdrawals").map(x=>`<tr>
+ <td>${esc(x.userId)}</td><td>${money(x.amount)}</td><td>${esc(x.upiId)}</td>
+ <td>${esc(x.bankHolder||"")} ${esc(x.bankName||"")} ${esc(x.bankAccount||"")} ${esc(x.bankIfsc||"")}</td>
+ <td>${esc(x.status)}</td>
+ <td><button data-withdraw="${esc(x.id)}" data-status="paid">Mark Paid</button><button class="danger" data-withdraw="${esc(x.id)}" data-status="rejected">Reject</button></td></tr>`).join("");
+
+ $("paymentRows").innerHTML=rows("companyPayments").map(x=>`<tr>
+ <td>${esc(x.userName)}<br>${esc(x.userId)}</td>
+ <td>${esc(x.company)}<br>${esc(x.task)}</td>
+ <td>${money(x.amount)}</td><td>${money(x.ownerShare)}</td><td>${money(x.rewardPool)}</td><td>${esc(x.status)}</td>
+ <td><button data-payment="${esc(x.id)}">Confirm Received</button></td></tr>`).join("");
+
+ $("videoRows").innerHTML=rows("youtubeVideos").map(x=>`<p>${esc(x.title)} | ${esc(x.status)} | ${esc(x.url)}
+ <button data-edit-video="${esc(x.id)}">Edit</button>
+ <button class="danger" data-delete-video="${esc(x.id)}">Delete</button></p>`).join("");
+}
+
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");
+ if(!b||!adminUser)return;
+ try{
+  if(b.dataset.user){
+   await updateDoc(doc(db,"Users",b.dataset.user),{status:b.dataset.status});
+   await refreshAll();
+  }
+  if(b.dataset.proof){
+   await updateDoc(doc(db,"submissions",b.dataset.proof),{status:b.dataset.status});
+   await refreshAll();
+  }
+  if(b.dataset.withdraw){
+   await updateDoc(doc(db,"withdrawals",b.dataset.withdraw),{status:b.dataset.status,updatedAt:serverTimestamp()});
+   await refreshAll();
+  }
+  if(b.dataset.payment){
+   await updateDoc(doc(db,"companyPayments",b.dataset.payment),{status:"received",confirmedAt:serverTimestamp()});
+   await refreshAll();
+  }
+  if(b.dataset.editOffer){
+   const x=rows("offers").find(y=>y.id===b.dataset.editOffer);
+   $("offerId").value=x.id;$("offerTitle").value=x.title||"";
+   $("offerDesc").value=x.description||"";$("offerReward").value=x.reward||0;
+   $("offerStatus").value=x.status||"active";show("offers");
+  }
+  if(b.dataset.deleteOffer&&confirm("Delete this offer?")){
+   await deleteDoc(doc(db,"offers",b.dataset.deleteOffer));await refreshAll();
+  }
+  if(b.dataset.editTask){
+   const x=rows("tasks").find(y=>y.id===b.dataset.editTask);
+   $("taskId").value=x.id;$("taskTitle").value=x.title||"";
+   $("taskDesc").value=x.description||"";$("taskReward").value=x.reward||0;
+   $("taskStatus").value=x.status||"active";show("tasks");
+  }
+  if(b.dataset.deleteTask&&confirm("Delete this task?")){
+   await deleteDoc(doc(db,"tasks",b.dataset.deleteTask));await refreshAll();
+  }
+  if(b.dataset.editVideo){
+   const x=rows("youtubeVideos").find(y=>y.id===b.dataset.editVideo);
+   $("videoId").value=x.id;$("videoTitle").value=x.title||"";
+   $("videoUrl").value=x.url||"";$("videoStatus").value=x.status||"active";show("videos");
+  }
+  if(b.dataset.deleteVideo&&confirm("Delete this video?")){
+   await deleteDoc(doc(db,"youtubeVideos",b.dataset.deleteVideo));await refreshAll();
+  }
+ }catch(err){
+  console.error(err);
+  msg("Action Error: "+err.code+" | "+err.message);
+ }
+});
+
+async function saveRecord(collectionName,id,data){
+ if(id)await setDoc(doc(db,collectionName,id),data,{merge:true});
+ else await setDoc(doc(collection(db,collectionName)),{...data,createdAt:serverTimestamp()});
+ await refreshAll();
+}
+
+$("saveOfferBtn").addEventListener("click",async()=>{
+ try{
+  await saveRecord("offers",$("offerId").value.trim(),{
+   title:$("offerTitle").value,description:$("offerDesc").value,
+   reward:Number($("offerReward").value),status:$("offerStatus").value
+  });
+  msg("Offer saved.");
+ }catch(e){msg("Offer Error: "+e.message)}
+});
+
+$("saveTaskBtn").addEventListener("click",async()=>{
+ try{
+  await saveRecord("tasks",$("taskId").value.trim(),{
+   title:$("taskTitle").value,description:$("taskDesc").value,
+   reward:Number($("taskReward").value),status:$("taskStatus").value
+  });
+  msg("Task saved.");
+ }catch(e){msg("Task Error: "+e.message)}
+});
+
+$("saveVideoBtn").addEventListener("click",async()=>{
+ try{
+  await saveRecord("youtubeVideos",$("videoId").value.trim(),{
+   title:$("videoTitle").value,url:$("videoUrl").value,status:$("videoStatus").value
+  });
+  msg("Video saved.");
+ }catch(e){msg("Video Error: "+e.message)}
+});
+
+$("savePaymentBtn").addEventListener("click",async()=>{
+ try{
+  const amount=Number($("payAmount").value);
+  if(!amount||amount<=0)throw new Error("Enter a valid amount.");
+  await saveRecord("companyPayments","",{
+   userId:$("payUserId").value,userName:$("payUserName").value,
+   phone:$("payPhone").value,referralCode:$("payReferral").value,
+   sponsorId:$("paySponsor").value,company:$("payCompany").value,
+   task:$("payTask").value,amount,
+   ownerShare:amount*.30,rewardPool:amount*.70,
+   reference:$("payReference").value,status:"pending"
+  });
+  msg("Company payment record saved.");
+ }catch(e){msg("Payment Error: "+e.message)}
+});
 
 async function loadSettings(){
  try{
-  const s=await getDoc(doc(db,"siteSettings","main"));
-  if(!s.exists())return;
-  const d=s.data();
-  channelName.value=d.channelName||"";
-  channelUrl.value=d.channelUrl||"";
-  telegramChannel.value=d.telegramChannel||"";
-  telegramSupport.value=d.telegramSupport||"";
-  adminUpi.value=d.adminUpi||"";
-  bankHolder.value=d.bankHolder||"";
-  bankName.value=d.bankName||"";
-  bankAccount.value=d.bankAccount||"";
-  bankIfsc.value=d.bankIfsc||"";
- }catch(e){console.error(e)}
+  const snap=await getDoc(doc(db,"siteSettings","main"));
+  if(!snap.exists())return;
+  const x=snap.data();
+  $("channelName").value=x.channelName||"";
+  $("channelUrl").value=x.channelUrl||"";
+  $("telegramChannel").value=x.telegramChannel||"";
+  $("telegramSupport").value=x.telegramSupport||"";
+  $("adminUpi").value=x.adminUpi||"";
+  $("bankHolder").value=x.bankHolder||"";
+  $("bankName").value=x.bankName||"";
+  $("bankAccount").value=x.bankAccount||"";
+  $("bankIfsc").value=x.bankIfsc||"";
+ }catch(e){console.error("Settings read error:",e)}
 }
-window.saveSettings=async()=>{
+
+$("saveSettingsBtn").addEventListener("click",async()=>{
  try{
   await setDoc(doc(db,"siteSettings","main"),{
-   channelName:channelName.value.trim(),
-   channelUrl:channelUrl.value.trim(),
-   telegramChannel:telegramChannel.value.trim(),
-   telegramSupport:telegramSupport.value.trim(),
-   adminUpi:adminUpi.value.trim(),
-   bankHolder:bankHolder.value.trim(),
-   bankName:bankName.value.trim(),
-   bankAccount:bankAccount.value.trim(),
-   bankIfsc:bankIfsc.value.trim(),
-   updatedAt:new Date().toISOString()
+   channelName:$("channelName").value,channelUrl:$("channelUrl").value,
+   telegramChannel:$("telegramChannel").value,telegramSupport:$("telegramSupport").value,
+   adminUpi:$("adminUpi").value,bankHolder:$("bankHolder").value,
+   bankName:$("bankName").value,bankAccount:$("bankAccount").value,
+   bankIfsc:$("bankIfsc").value,updatedAt:serverTimestamp()
   },{merge:true});
-  msg("Settings saved. These settings are Admin-only under current Rules.");
- }catch(e){msg("Error: "+e.message)}
-};
+  msg("Settings saved.");
+ }catch(e){msg("Settings Error: "+e.message)}
+});
 </script>
 </body>
-  </html>
-  
+</html>
