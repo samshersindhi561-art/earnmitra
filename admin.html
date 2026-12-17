@@ -9,484 +9,559 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f2f6ff;color:#17233d}
 header{background:#1769e8;color:white;padding:18px;text-align:center}
-main{max-width:1100px;margin:auto;padding:12px}
+.wrap{max-width:1100px;margin:auto;padding:14px}
 .card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 10px #0001}
-input,textarea,select{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccd5e5;border-radius:7px}
-button{border:0;border-radius:7px;padding:10px 13px;background:#1769e8;color:white;margin:3px;cursor:pointer}
-.danger{background:#d93025}.green{background:#16834b}.gray{background:#64748b}
-nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
-nav button{background:#e3edff;color:#1769e8}
-.page{display:none}.page.active{display:block}
-.tablewrap{overflow-x:auto}
+input,textarea,select,button{width:100%;padding:11px;margin:5px 0;border:1px solid #ccd5e2;border-radius:7px;font:inherit}
+button{background:#1769e8;color:white;border:0;font-weight:bold}
+.danger{background:#c62828}
+.secondary{background:#475569}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{width:auto}
+section{display:none}
+section.active{display:block}
 table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:9px;border-bottom:1px solid #e4e8ef;text-align:left;font-size:13px}
-.stat{display:inline-block;background:#eaf1ff;padding:12px;border-radius:8px;margin:4px;min-width:120px}
-#msg{padding:10px;color:#1769e8;overflow-wrap:anywhere}
-small{color:#68758b}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+.tablewrap{overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.inline button{width:auto}
+small{color:#64748b}
 </style>
 </head>
 <body>
+
 <header>
-<h1>EARNMITRA</h1>
-<p>Admin Control Panel</p>
+<h2>EARNMITRA ADMIN</h2>
+Company Referral Management
 </header>
 
-<main>
-<div id="msg">Please login.</div>
+<div class="wrap">
 
-<section id="loginBox" class="card">
-<h2>Admin Login</h2>
+<div id="loginBox" class="card">
+<h3>Admin Login</h3>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn">Login</button>
-</section>
+<p id="loginMsg"></p>
+</div>
 
-<section id="panel" style="display:none">
-<nav>
-<button data-page="dashboard">Dashboard</button>
-<button data-page="users">Users</button>
-<button data-page="referrals">Referrals</button>
-<button data-page="offers">Offers</button>
-<button data-page="tasks">Tasks</button>
-<button data-page="proofs">Proofs</button>
-<button data-page="wallets">Wallets</button>
-<button data-page="withdrawals">Withdrawals</button>
-<button data-page="payments">Company Payments</button>
-<button data-page="videos">YouTube</button>
-<button data-page="settings">Settings</button>
+<div id="app" style="display:none">
+
+<div class="card inline">
+<strong id="adminEmail"></strong>
+<button id="refreshBtn">Refresh</button>
 <button id="logoutBtn" class="danger">Logout</button>
+</div>
+
+<p id="msg"></p>
+
+<nav>
+<button data-tab="dashboard">Dashboard</button>
+<button data-tab="offers">Company Offers</button>
+<button data-tab="proofs">Referral Proofs</button>
+<button data-tab="users">Users</button>
+<button data-tab="referrals">Referrals</button>
+<button data-tab="wallets">Wallets</button>
+<button data-tab="withdrawals">Withdrawals</button>
+<button data-tab="payments">Company Payments</button>
+<button data-tab="videos">YouTube Videos</button>
+<button data-tab="settings">Settings</button>
 </nav>
 
-<section id="dashboard" class="page active">
-<div class="card">
-<h2>Dashboard</h2>
-<div id="stats"></div>
-<button id="refreshBtn">Refresh Data</button>
-<div id="collectionErrors"></div>
-</div>
+<section id="dashboard" class="active">
+<div class="grid" id="stats"></div>
 </section>
 
-<section id="users" class="page">
+<section id="offers">
 <div class="card">
-<h2>User Management</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Name</th><th>Phone</th><th>UID</th><th>Referral</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="usersRows"></tbody>
-</table></div>
-</div>
-</section>
-
-<section id="referrals" class="page">
-<div class="card">
-<h2>Referral Management</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Code</th><th>User ID</th><th>Name</th><th>Status</th></tr></thead>
-<tbody id="referralRows"></tbody>
-</table></div>
-</div>
-</section>
-
-<section id="offers" class="page">
-<div class="card">
-<h2>Add / Edit Offer</h2>
-<input id="offerId" placeholder="Offer ID (blank for new)">
+<h3>Company Offer Add / Edit</h3>
+<input type="hidden" id="offerId">
+<input id="companyName" placeholder="Company Name">
 <input id="offerTitle" placeholder="Offer Title">
-<textarea id="offerDesc" placeholder="Description"></textarea>
-<input id="offerReward" type="number" placeholder="Reward ₹">
-<select id="offerStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
-<button id="saveOfferBtn">Save Offer</button>
+<input id="referralUrl" placeholder="Company Referral Link">
+<input id="reward" type="number" placeholder="Reward Amount">
+<textarea id="instructions" placeholder="Registration Instructions"></textarea>
+<select id="offerStatus">
+<option value="active">Active</option>
+<option value="inactive">Inactive</option>
+</select>
+<button id="saveOffer">Save Offer</button>
+<button id="clearOffer" class="secondary">Clear</button>
 </div>
-<div class="card"><h3>All Offers</h3><div id="offerRows"></div></div>
+
+<div class="card">
+<h3>All Offers</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Company</th><th>Reward</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="offerRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 
-<section id="tasks" class="page">
+<section id="proofs">
 <div class="card">
-<h2>Add / Edit Task</h2>
-<input id="taskId" placeholder="Task ID (blank for new)">
-<input id="taskTitle" placeholder="Task Title">
-<textarea id="taskDesc" placeholder="Description"></textarea>
-<input id="taskReward" type="number" placeholder="Reward ₹">
-<select id="taskStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
-<button id="saveTaskBtn">Save Task</button>
-</div>
-<div class="card"><h3>All Tasks</h3><div id="taskRows"></div></div>
-</section>
-
-<section id="proofs" class="page">
-<div class="card">
-<h2>Proof Submissions</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>User ID</th><th>Task ID</th><th>Reward</th><th>Proof</th><th>Status</th><th>Action</th></tr></thead>
+<h3>Referral Proof Submissions</h3>
+<p>Yahan user ne kis App me registration karwaya, customer ka naam, number aur screenshot dikhega.</p>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Submitter</th>
+<th>App Name</th>
+<th>Customer Name</th>
+<th>Mobile Number</th>
+<th>Screenshot / Proof</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
 <tbody id="proofRows"></tbody>
-</table></div>
-<small>यहाँ approve/reject केवल proof status बदलेगा। इससे Wallet में पैसे नहीं जुड़ेंगे।</small>
+</table>
+</div>
 </div>
 </section>
 
-<section id="wallets" class="page">
+<section id="users">
 <div class="card">
-<h2>User Wallets</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>User ID</th><th>Balance</th><th>Total Earned</th><th>Total Withdrawn</th></tr></thead>
+<h3>Users</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>UID</th></tr></thead>
+<tbody id="userRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="referrals">
+<div class="card">
+<h3>Referrals</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Referrer</th><th>New User</th><th>Code</th><th>Status</th></tr></thead>
+<tbody id="referralRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="wallets">
+<div class="card">
+<h3>Wallets</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>User ID</th><th>Balance</th><th>Total Earned</th><th>Withdrawn</th></tr></thead>
 <tbody id="walletRows"></tbody>
-</table></div>
+</table>
+</div>
 </div>
 </section>
 
-<section id="withdrawals" class="page">
+<section id="withdrawals">
 <div class="card">
-<h2>Withdrawal Requests</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>User ID</th><th>Amount</th><th>UPI</th><th>Bank Details</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="withdrawRows"></tbody>
-</table></div>
-<small>यहाँ status बदलने से बैंक/UPI भुगतान नहीं होगा। वास्तविक भुगतान आपको अपने बैंक/UPI ऐप से करना होगा।</small>
+<h3>Withdrawals</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>User</th><th>Amount</th><th>UPI / Bank</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="withdrawalRows"></tbody>
+</table>
+</div>
 </div>
 </section>
 
-<section id="payments" class="page">
+<section id="payments">
 <div class="card">
-<h2>Company Payment Entry</h2>
-<input id="payUserId" placeholder="User UID">
-<input id="payUserName" placeholder="User Name">
-<input id="payPhone" placeholder="User Phone">
-<input id="payReferral" placeholder="Referral Code">
-<input id="paySponsor" placeholder="Sponsor UID">
+<h3>Company Payments</h3>
 <input id="payCompany" placeholder="Company Name">
-<input id="payTask" placeholder="Task / Offer Name">
-<input id="payAmount" type="number" min="0" step="0.01" placeholder="Received Amount ₹">
-<input id="payReference" placeholder="Payment Reference">
-<button id="savePaymentBtn">Save Company Payment</button>
-</div>
-<div class="card">
-<h2>Company Payment Records</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>User / UID</th><th>Company / Task</th><th>Received</th><th>30% Owner</th><th>70% Pool</th><th>Status</th><th>Action</th></tr></thead>
+<input id="payAmount" type="number" placeholder="Received Amount">
+<input id="payNote" placeholder="Payment Reference">
+<button id="addPayment">Add Payment</button>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Company</th><th>Amount</th><th>Owner 30%</th><th>Reward Pool 70%</th><th>Status</th></tr></thead>
 <tbody id="paymentRows"></tbody>
-</table></div>
+</table>
+</div>
 </div>
 </section>
 
-<section id="videos" class="page">
+<section id="videos">
 <div class="card">
-<h2>YouTube Video Management</h2>
-<input id="videoId" placeholder="Video ID (blank for new)">
+<h3>YouTube Tutorial Videos</h3>
 <input id="videoTitle" placeholder="Video Title">
-<input id="videoUrl" placeholder="YouTube URL">
-<select id="videoStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
-<button id="saveVideoBtn">Save Video</button>
+<input id="videoUrl" placeholder="YouTube Link">
+<textarea id="videoDesc" placeholder="Description"></textarea>
+<button id="addVideo">Add Video</button>
 <div id="videoRows"></div>
 </div>
 </section>
 
-<section id="settings" class="page">
+<section id="settings">
 <div class="card">
-<h2>Website Settings</h2>
-<input id="channelName" placeholder="YouTube Channel Name">
-<input id="channelUrl" placeholder="YouTube Channel URL">
+<h3>Website Settings</h3>
+<input id="ytChannel" placeholder="YouTube Channel Link">
 <input id="telegramChannel" placeholder="Telegram Channel Link">
-<input id="telegramSupport" placeholder="Telegram Support Link / ID">
-<h3>Admin Payout Details</h3>
+<input id="telegramSupport" placeholder="Telegram Support ID">
 <input id="adminUpi" placeholder="Admin UPI ID">
-<input id="bankHolder" placeholder="Account Holder">
-<input id="bankName" placeholder="Bank Name">
-<input id="bankAccount" placeholder="Bank Account Number">
-<input id="bankIfsc" placeholder="IFSC Code">
-<button id="saveSettingsBtn">Save Settings</button>
+<button id="saveSettings">Save Settings</button>
 </div>
 </section>
-</section>
-</main>
+
+</div>
+</div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
 import {
- getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut
+getAuth,onAuthStateChanged,
+signInWithEmailAndPassword,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 import {
- getFirestore,collection,doc,getDoc,getDocs,setDoc,updateDoc,
- deleteDoc,serverTimestamp
+getFirestore,doc,getDoc,collection,getDocs,
+addDoc,updateDoc,deleteDoc,setDoc,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
- authDomain:"earnmitra-d3d6f.firebaseapp.com",
- projectId:"earnmitra-d3d6f",
- storageBucket:"earnmitra-d3d6f.firebasestorage.app",
- messagingSenderId:"674517489821",
- appId:"1:674517489821:web:b3fee6c8b96be93c405c74",
- measurementId:"G-DC00FDPVXS"
+apiKey:"AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
+authDomain:"earnmitra-d3d6f.firebaseapp.com",
+projectId:"earnmitra-d3d6f",
+storageBucket:"earnmitra-d3d6f.firebasestorage.app",
+messagingSenderId:"674517489821",
+appId:"1:674517489821:web:b3fee6c8b96be93c405c74",
+measurementId:"G-DC00FDPVXS"
 };
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-let adminUser=null;
-let cache={};
+
+const ADMIN_UID="Yeris2NYCrQA6ycdIW0VMSRkYDn1";
 
 const $=id=>document.getElementById(id);
-const msg=t=>{$("msg").textContent=t};
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=v=>"₹"+Number(v||0).toFixed(2);
-const rows=name=>cache[name]||[];
+let data={};
 
-async function load(name){
- const snap=await getDocs(collection(db,name));
- cache[name]=snap.docs.map(d=>({id:d.id,...d.data()}));
- return cache[name];
-}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 
-function show(name){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(name).classList.add("active");
-}
-
-document.querySelectorAll("[data-page]").forEach(b=>{
- b.addEventListener("click",()=>show(b.dataset.page));
-});
+const money=n=>"₹"+(Number(n)||0).toLocaleString("en-IN");
 
 async function verifyAdmin(user){
- msg("Checking Admin permissions...");
- try{
-  const snap=await getDoc(doc(db,"admins",user.uid));
-  if(!snap.exists()){
-   msg("Admin document not found for UID: "+user.uid);
-   await signOut(auth);
-   return;
-  }
-  const data=snap.data();
-  if(String(data.role||"").trim().toLowerCase()!=="admin"||data.active!==true){
-   msg("Admin role/active value is incorrect.");
-   await signOut(auth);
-   return;
-  }
-  adminUser=user;
-  $("loginBox").style.display="none";
-  $("panel").style.display="block";
-  msg("Admin verified. Loading data...");
-  await refreshAll();
- }catch(e){
-  console.error(e);
-  msg("Admin verification error: "+e.code+" | "+e.message);
- }
+if(!user||user.uid!==ADMIN_UID)
+throw Error("Admin account authorized nahi hai.");
+
+const snap=await getDoc(doc(db,"admins",user.uid));
+
+if(!snap.exists()||
+snap.data().role!=="admin"||
+snap.data().active!==true)
+throw Error("Admin permission active nahi hai.");
 }
 
-$("loginBtn").addEventListener("click",async()=>{
- try{
-  msg("Logging in...");
-  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
- }catch(e){
-  msg("Login Error: "+e.code+" | "+e.message);
- }
+async function load(name){
+const s=await getDocs(collection(db,name));
+return s.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+async function refreshAll(){
+$("msg").textContent="Data load ho raha hai...";
+
+const names=[
+"Users","referralCodes","referrals","offers",
+"submissions","referralOfferSubmissions",
+"wallet","withdrawals","companyPayments",
+"youtubeVideos","siteSettings"
+];
+
+const results=await Promise.allSettled(names.map(load));
+
+names.forEach((n,i)=>{
+data[n]=results[i].status==="fulfilled"
+?results[i].value:[];
+});
+
+const failed=names.filter((n,i)=>results[i].status==="rejected");
+
+$("msg").textContent=failed.length
+?"Kuch collections load nahi hue: "+failed.join(", ")
+:"Data loaded successfully.";
+
+render();
+}
+
+function rows(id,html){
+$(id).innerHTML=html||
+'<tr><td colspan="8">Koi record nahi mila.</td></tr>';
+}
+
+function render(){
+
+$("stats").innerHTML=[
+["Users",data.Users.length],
+["Offers",data.offers.length],
+["Referral Proofs",data.referralOfferSubmissions.length],
+["Withdrawals",data.withdrawals.length]
+].map(([a,b])=>`
+<div class="card">
+<div>${a}</div><h2>${b}</h2>
+</div>`).join("");
+
+rows("offerRows",data.offers.map(o=>`
+<tr>
+<td><b>${esc(o.companyName||o.title)}</b><br>${esc(o.title||"")}
+<br><a href="${esc(o.referralUrl||"#")}" target="_blank">Open Link</a></td>
+<td>${money(o.reward)}</td>
+<td>${esc(o.status)}</td>
+<td>
+<button onclick="editOffer('${o.id}')">Edit</button>
+<button class="danger" onclick="removeOffer('${o.id}')">Delete</button>
+</td>
+</tr>`).join(""));
+
+rows("proofRows",data.referralOfferSubmissions.map(p=>`
+<tr>
+<td>${esc(p.userName||p.userId||"")}<br>
+<small>${esc(p.userPhone||"")}</small><br>
+<small>UID: ${esc(p.userId||"")}</small></td>
+<td>${esc(p.appName||p.companyName||p.offerTitle||"")}</td>
+<td>${esc(p.customerName||"")}</td>
+<td>${esc(p.customerPhone||"")}</td>
+<td>
+${p.proofImageUrl?
+`<a href="${esc(p.proofImageUrl)}" target="_blank">View Screenshot</a>`:""}
+${p.proofUrl?
+`<a href="${esc(p.proofUrl)}" target="_blank">Open Proof</a>`:""}
+</td>
+<td>${esc(p.status||"pending")}</td>
+<td>
+${p.status==="pending"?
+`<button onclick="setProof('${p.id}','approved')">Approve</button>
+<button class="danger" onclick="setProof('${p.id}','rejected')">Reject</button>`:"—"}
+</td>
+</tr>`).join(""));
+
+rows("userRows",data.Users.map(u=>`
+<tr>
+<td>${esc(u.name||u.Name)}</td>
+<td>${esc(u.phone||u.Phone)}</td>
+<td>${esc(u.status)}</td>
+<td>${esc(u.id)}</td>
+</tr>`).join(""));
+
+rows("referralRows",data.referrals.map(r=>`
+<tr>
+<td>${esc(r.referrerId)}</td>
+<td>${esc(r.referredUserId)}</td>
+<td>${esc(r.referralCode)}</td>
+<td>${esc(r.status)}</td>
+</tr>`).join(""));
+
+rows("walletRows",data.wallet.map(w=>`
+<tr>
+<td>${esc(w.userId||w.id)}</td>
+<td>${money(w.balance)}</td>
+<td>${money(w.totalEarned)}</td>
+<td>${money(w.totalWithdrawn)}</td>
+</tr>`).join(""));
+
+rows("withdrawalRows",data.withdrawals.map(w=>`
+<tr>
+<td>${esc(w.userId)}</td>
+<td>${money(w.amount)}</td>
+<td>${esc(w.upiId||w.bankAccount||"")}</td>
+<td>${esc(w.status)}</td>
+<td>${w.status==="pending"?
+`<button onclick="withdrawStatus('${w.id}','paid')">Mark Paid</button>
+<button class="danger" onclick="withdrawStatus('${w.id}','rejected')">Reject</button>`:"—"}
+</td>
+</tr>`).join(""));
+
+rows("paymentRows",data.companyPayments.map(p=>{
+let a=Number(p.amount)||0;
+return `<tr>
+<td>${esc(p.companyName||p.company)}</td>
+<td>${money(a)}</td>
+<td>${money(a*.3)}</td>
+<td>${money(a*.7)}</td>
+<td>${esc(p.status||"recorded")}</td>
+</tr>`;
+}).join(""));
+
+$("videoRows").innerHTML=data.youtubeVideos.map(v=>`
+<p><b>${esc(v.title)}</b>
+<a href="${esc(v.url||"")}" target="_blank">Open</a>
+<button class="danger" onclick="removeVideo('${v.id}')">Delete</button>
+</p>`).join("");
+}
+
+window.editOffer=id=>{
+let o=data.offers.find(x=>x.id===id);
+if(!o)return;
+
+$("offerId").value=id;
+$("companyName").value=o.companyName||"";
+$("offerTitle").value=o.title||"";
+$("referralUrl").value=o.referralUrl||"";
+$("reward").value=o.reward||0;
+$("instructions").value=o.instructions||o.description||"";
+$("offerStatus").value=o.status||"active";
+};
+
+window.removeOffer=async id=>{
+if(confirm("Offer delete karein?")){
+await deleteDoc(doc(db,"offers",id));
+await refreshAll();
+}
+};
+
+window.setProof=async(id,status)=>{
+if(!confirm("Proof ko "+status+" mark karein?"))return;
+
+await updateDoc(doc(db,"referralOfferSubmissions",id),{
+status,
+reviewedAt:serverTimestamp(),
+reviewedBy:auth.currentUser.uid
+});
+
+await refreshAll();
+};
+
+window.withdrawStatus=async(id,status)=>{
+if(!confirm("Withdrawal status change karein?"))return;
+
+await updateDoc(doc(db,"withdrawals",id),{
+status,
+updatedAt:serverTimestamp()
+});
+
+await refreshAll();
+};
+
+window.removeVideo=async id=>{
+if(confirm("Video delete karein?")){
+await deleteDoc(doc(db,"youtubeVideos",id));
+await refreshAll();
+}
+};
+
+$("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(
+auth,$("email").value.trim(),$("password").value
+);
+$("loginMsg").textContent="Login successful";
+}catch(e){
+$("loginMsg").textContent=e.message;
+}
+};
+
+$("logoutBtn").onclick=()=>signOut(auth);
+$("refreshBtn").onclick=refreshAll;
+
+$("saveOffer").onclick=async()=>{
+const id=$("offerId").value;
+const record={
+companyName:$("companyName").value.trim(),
+title:$("offerTitle").value.trim(),
+referralUrl:$("referralUrl").value.trim(),
+reward:Number($("reward").value)||0,
+instructions:$("instructions").value.trim(),
+status:$("offerStatus").value,
+updatedAt:serverTimestamp()
+};
+
+if(!record.companyName||!record.referralUrl){
+alert("Company name aur referral link bharein.");
+return;
+}
+
+if(id)await updateDoc(doc(db,"offers",id),record);
+else await addDoc(collection(db,"offers"),{
+...record,createdAt:serverTimestamp()
+});
+
+$("clearOffer").click();
+await refreshAll();
+};
+
+$("clearOffer").onclick=()=>{
+["offerId","companyName","offerTitle","referralUrl",
+"reward","instructions"].forEach(id=>$(id).value="");
+$("offerStatus").value="active";
+};
+
+$("addPayment").onclick=async()=>{
+let amount=Number($("payAmount").value);
+if(!$("payCompany").value.trim()||amount<=0){
+alert("Company aur valid amount bharein.");
+return;
+}
+await addDoc(collection(db,"companyPayments"),{
+companyName:$("payCompany").value.trim(),
+amount,
+note:$("payNote").value.trim(),
+ownerShare:amount*.3,
+rewardPool:amount*.7,
+status:"recorded",
+createdAt:serverTimestamp()
+});
+await refreshAll();
+};
+
+$("addVideo").onclick=async()=>{
+if(!$("videoTitle").value.trim()||!$("videoUrl").value.trim()){
+alert("Video title aur link bharein.");
+return;
+}
+await addDoc(collection(db,"youtubeVideos"),{
+title:$("videoTitle").value.trim(),
+url:$("videoUrl").value.trim(),
+description:$("videoDesc").value.trim(),
+createdAt:serverTimestamp()
+});
+await refreshAll();
+};
+
+$("saveSettings").onclick=async()=>{
+await setDoc(doc(db,"siteSettings","main"),{
+youtubeChannel:$("ytChannel").value.trim(),
+telegramChannel:$("telegramChannel").value.trim(),
+telegramSupport:$("telegramSupport").value.trim(),
+adminUpi:$("adminUpi").value.trim()
+},{merge:true});
+alert("Settings saved.");
+};
+
+document.querySelectorAll("nav button").forEach(btn=>{
+btn.onclick=()=>{
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+$(""+btn.dataset.tab).classList.add("active");
+};
 });
 
 onAuthStateChanged(auth,async user=>{
- if(user){
-  await verifyAdmin(user);
- }else{
-  adminUser=null;
-  $("loginBox").style.display="block";
-  $("panel").style.display="none";
- }
-});
-
-$("logoutBtn").addEventListener("click",()=>signOut(auth));
-$("refreshBtn").addEventListener("click",refreshAll);
-
-async function refreshAll(){
- if(!adminUser)return;
- msg("Loading collections...");
- const names=["Users","referralCodes","offers","tasks","submissions","wallet","withdrawals","companyPayments","youtubeVideos"];
- const results=await Promise.allSettled(names.map(n=>load(n)));
- const failed=results.map((r,i)=>r.status==="rejected"?names[i]+": "+(r.reason.code||r.reason.message):null).filter(Boolean);
- if(failed.length){
-  $("collectionErrors").textContent="Failed: "+failed.join(" || ");
-  msg("कुछ Collections load नहीं हुए। नीचे पूरा error देखें।");
- }else{
-  $("collectionErrors").textContent="All 9 collections loaded successfully.";
-  msg("Data loaded successfully.");
- }
- renderAll();
- await loadSettings();
+if(!user){
+$("loginBox").style.display="block";
+$("app").style.display="none";
+return;
 }
-
-function renderAll(){
- const users=rows("Users");
- $("stats").innerHTML=[
-  ["Total Users",users.length],
-  ["Active Users",users.filter(x=>x.status==="active"||x.status==="approved").length],
-  ["Pending Users",users.filter(x=>x.status==="pending").length],
-  ["Total Wallet Balance",money(rows("wallet").reduce((a,x)=>a+Number(x.balance||0),0))]
- ].map(x=>`<div class="stat"><b>${esc(x[0])}</b><br>${esc(x[1])}</div>`).join("");
-
- $("usersRows").innerHTML=users.map(x=>`<tr>
- <td>${esc(x.name||x.Name)}</td><td>${esc(x.phone||x.Phone)}</td>
- <td>${esc(x.id)}</td><td>${esc(x.referralCode)}</td><td>${esc(x.status)}</td>
- <td><button data-user="${esc(x.id)}" data-status="active">Approve</button>
- <button class="danger" data-user="${esc(x.id)}" data-status="rejected">Reject</button></td></tr>`).join("");
-
- $("referralRows").innerHTML=rows("referralCodes").map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(x.userId)}</td><td>${esc(x.name)}</td><td>${esc(x.status)}</td></tr>`).join("");
-
- $("offerRows").innerHTML=rows("offers").map(x=>`<p>${esc(x.title)} | ${money(x.reward)} | ${esc(x.status)}
- <button data-edit-offer="${esc(x.id)}">Edit</button>
- <button class="danger" data-delete-offer="${esc(x.id)}">Delete</button></p>`).join("");
-
- $("taskRows").innerHTML=rows("tasks").map(x=>`<p>${esc(x.title)} | ${money(x.reward)} | ${esc(x.status)}
- <button data-edit-task="${esc(x.id)}">Edit</button>
- <button class="danger" data-delete-task="${esc(x.id)}">Delete</button></p>`).join("");
-
- $("proofRows").innerHTML=rows("submissions").map(x=>`<tr><td>${esc(x.userId)}</td><td>${esc(x.taskId)}</td><td>${money(x.reward)}</td><td>${x.proofUrl?`<a href="${esc(x.proofUrl)}" target="_blank">View</a>`:"No link"}</td><td>${esc(x.status)}</td><td><button data-proof="${esc(x.id)}" data-status="approved">Approve</button><button class="danger" data-proof="${esc(x.id)}" data-status="rejected">Reject</button></td></tr>`).join("");
-
- $("walletRows").innerHTML=rows("wallet").map(x=>`<tr><td>${esc(x.userId||x.id)}</td><td>${money(x.balance)}</td><td>${money(x.totalEarned)}</td><td>${money(x.totalWithdrawn)}</td></tr>`).join("");
-
- $("withdrawRows").innerHTML=rows("withdrawals").map(x=>`<tr>
- <td>${esc(x.userId)}</td><td>${money(x.amount)}</td><td>${esc(x.upiId)}</td>
- <td>${esc(x.bankHolder||"")} ${esc(x.bankName||"")} ${esc(x.bankAccount||"")} ${esc(x.bankIfsc||"")}</td>
- <td>${esc(x.status)}</td>
- <td><button data-withdraw="${esc(x.id)}" data-status="paid">Mark Paid</button><button class="danger" data-withdraw="${esc(x.id)}" data-status="rejected">Reject</button></td></tr>`).join("");
-
- $("paymentRows").innerHTML=rows("companyPayments").map(x=>`<tr>
- <td>${esc(x.userName)}<br>${esc(x.userId)}</td>
- <td>${esc(x.company)}<br>${esc(x.task)}</td>
- <td>${money(x.amount)}</td><td>${money(x.ownerShare)}</td><td>${money(x.rewardPool)}</td><td>${esc(x.status)}</td>
- <td><button data-payment="${esc(x.id)}">Confirm Received</button></td></tr>`).join("");
-
- $("videoRows").innerHTML=rows("youtubeVideos").map(x=>`<p>${esc(x.title)} | ${esc(x.status)} | ${esc(x.url)}
- <button data-edit-video="${esc(x.id)}">Edit</button>
- <button class="danger" data-delete-video="${esc(x.id)}">Delete</button></p>`).join("");
+try{
+await verifyAdmin(user);
+$("loginBox").style.display="none";
+$("app").style.display="block";
+$("adminEmail").textContent=user.email||"Admin";
+await refreshAll();
+}catch(e){
+$("loginBox").style.display="block";
+$("app").style.display="none";
+$("loginMsg").textContent=e.message;
+await signOut(auth);
 }
-
-document.addEventListener("click",async e=>{
- const b=e.target.closest("button");
- if(!b||!adminUser)return;
- try{
-  if(b.dataset.user){
-   await updateDoc(doc(db,"Users",b.dataset.user),{status:b.dataset.status});
-   await refreshAll();
-  }
-  if(b.dataset.proof){
-   await updateDoc(doc(db,"submissions",b.dataset.proof),{status:b.dataset.status});
-   await refreshAll();
-  }
-  if(b.dataset.withdraw){
-   await updateDoc(doc(db,"withdrawals",b.dataset.withdraw),{status:b.dataset.status,updatedAt:serverTimestamp()});
-   await refreshAll();
-  }
-  if(b.dataset.payment){
-   await updateDoc(doc(db,"companyPayments",b.dataset.payment),{status:"received",confirmedAt:serverTimestamp()});
-   await refreshAll();
-  }
-  if(b.dataset.editOffer){
-   const x=rows("offers").find(y=>y.id===b.dataset.editOffer);
-   $("offerId").value=x.id;$("offerTitle").value=x.title||"";
-   $("offerDesc").value=x.description||"";$("offerReward").value=x.reward||0;
-   $("offerStatus").value=x.status||"active";show("offers");
-  }
-  if(b.dataset.deleteOffer&&confirm("Delete this offer?")){
-   await deleteDoc(doc(db,"offers",b.dataset.deleteOffer));await refreshAll();
-  }
-  if(b.dataset.editTask){
-   const x=rows("tasks").find(y=>y.id===b.dataset.editTask);
-   $("taskId").value=x.id;$("taskTitle").value=x.title||"";
-   $("taskDesc").value=x.description||"";$("taskReward").value=x.reward||0;
-   $("taskStatus").value=x.status||"active";show("tasks");
-  }
-  if(b.dataset.deleteTask&&confirm("Delete this task?")){
-   await deleteDoc(doc(db,"tasks",b.dataset.deleteTask));await refreshAll();
-  }
-  if(b.dataset.editVideo){
-   const x=rows("youtubeVideos").find(y=>y.id===b.dataset.editVideo);
-   $("videoId").value=x.id;$("videoTitle").value=x.title||"";
-   $("videoUrl").value=x.url||"";$("videoStatus").value=x.status||"active";show("videos");
-  }
-  if(b.dataset.deleteVideo&&confirm("Delete this video?")){
-   await deleteDoc(doc(db,"youtubeVideos",b.dataset.deleteVideo));await refreshAll();
-  }
- }catch(err){
-  console.error(err);
-  msg("Action Error: "+err.code+" | "+err.message);
- }
-});
-
-async function saveRecord(collectionName,id,data){
- if(id)await setDoc(doc(db,collectionName,id),data,{merge:true});
- else await setDoc(doc(collection(db,collectionName)),{...data,createdAt:serverTimestamp()});
- await refreshAll();
-}
-
-$("saveOfferBtn").addEventListener("click",async()=>{
- try{
-  await saveRecord("offers",$("offerId").value.trim(),{
-   title:$("offerTitle").value,description:$("offerDesc").value,
-   reward:Number($("offerReward").value),status:$("offerStatus").value
-  });
-  msg("Offer saved.");
- }catch(e){msg("Offer Error: "+e.message)}
-});
-
-$("saveTaskBtn").addEventListener("click",async()=>{
- try{
-  await saveRecord("tasks",$("taskId").value.trim(),{
-   title:$("taskTitle").value,description:$("taskDesc").value,
-   reward:Number($("taskReward").value),status:$("taskStatus").value
-  });
-  msg("Task saved.");
- }catch(e){msg("Task Error: "+e.message)}
-});
-
-$("saveVideoBtn").addEventListener("click",async()=>{
- try{
-  await saveRecord("youtubeVideos",$("videoId").value.trim(),{
-   title:$("videoTitle").value,url:$("videoUrl").value,status:$("videoStatus").value
-  });
-  msg("Video saved.");
- }catch(e){msg("Video Error: "+e.message)}
-});
-
-$("savePaymentBtn").addEventListener("click",async()=>{
- try{
-  const amount=Number($("payAmount").value);
-  if(!amount||amount<=0)throw new Error("Enter a valid amount.");
-  await saveRecord("companyPayments","",{
-   userId:$("payUserId").value,userName:$("payUserName").value,
-   phone:$("payPhone").value,referralCode:$("payReferral").value,
-   sponsorId:$("paySponsor").value,company:$("payCompany").value,
-   task:$("payTask").value,amount,
-   ownerShare:amount*.30,rewardPool:amount*.70,
-   reference:$("payReference").value,status:"pending"
-  });
-  msg("Company payment record saved.");
- }catch(e){msg("Payment Error: "+e.message)}
-});
-
-async function loadSettings(){
- try{
-  const snap=await getDoc(doc(db,"siteSettings","main"));
-  if(!snap.exists())return;
-  const x=snap.data();
-  $("channelName").value=x.channelName||"";
-  $("channelUrl").value=x.channelUrl||"";
-  $("telegramChannel").value=x.telegramChannel||"";
-  $("telegramSupport").value=x.telegramSupport||"";
-  $("adminUpi").value=x.adminUpi||"";
-  $("bankHolder").value=x.bankHolder||"";
-  $("bankName").value=x.bankName||"";
-  $("bankAccount").value=x.bankAccount||"";
-  $("bankIfsc").value=x.bankIfsc||"";
- }catch(e){console.error("Settings read error:",e)}
-}
-
-$("saveSettingsBtn").addEventListener("click",async()=>{
- try{
-  await setDoc(doc(db,"siteSettings","main"),{
-   channelName:$("channelName").value,channelUrl:$("channelUrl").value,
-   telegramChannel:$("telegramChannel").value,telegramSupport:$("telegramSupport").value,
-   adminUpi:$("adminUpi").value,bankHolder:$("bankHolder").value,
-   bankName:$("bankName").value,bankAccount:$("bankAccount").value,
-   bankIfsc:$("bankIfsc").value,updatedAt:serverTimestamp()
-  },{merge:true});
-  msg("Settings saved.");
- }catch(e){msg("Settings Error: "+e.message)}
 });
 </script>
 </body>
