@@ -273,10 +273,7 @@ window.show=(id)=>{
 
 async function load(name){
  const snap=await getDocs(collection(db,name));
- msg("ADMIN TEST: UID=" + user.uid +
-" | Exists=" + snap.exists() +
-" | Role=" + (snap.data()?.role || "missing") +
-" | Active=" + snap.data()?.active);
+ alert("ADMIN TEST: UID=" + user.uid + " | Exists=" + snap.exists() + " | Role=" + (snap.data()?.role || "missing") + " | Active=" + snap.data()?.active);
  cache[name]=snap.docs.map(d=>({id:d.id,...d.data()}));
  return cache[name];
 }
