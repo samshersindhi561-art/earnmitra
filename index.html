@@ -1,24 +1,22 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EARNMITRA | Earn • Refer • Grow</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f6ff;color:#17233d;font:15px Arial,sans-serif}
-header{background:linear-gradient(120deg,#10264d,#1769e8);color:white;padding:22px 14px;text-align:center}
+header{background:linear-gradient(120deg,#10264d,#1769e8);color:#fff;padding:22px 14px;text-align:center}
 header h1{margin:0;font-size:27px}
-nav{display:flex;gap:7px;overflow-x:auto;background:white;padding:9px;position:sticky;top:0;z-index:5}
+nav{display:flex;gap:7px;overflow:auto;background:#fff;padding:9px;position:sticky;top:0;z-index:5}
 nav button,.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer;white-space:nowrap}
 nav button{background:#eaf1ff;color:#1769e8}
-nav button.active,.primary{background:#1769e8;color:white}
+nav button.active,.primary{background:#1769e8;color:#fff}
 .secondary{background:#eaf1ff;color:#1769e8}
 .danger{background:#ffe9e9;color:#b42318}
 .container{max-width:900px;margin:18px auto;padding:0 12px}
-.card{background:white;padding:17px;border-radius:14px;margin-bottom:14px;box-shadow:0 3px 13px #182b4d12}
+.card{background:#fff;padding:17px;border-radius:14px;margin-bottom:14px;box-shadow:0 3px 13px #182b4d12}
 h2{font-size:20px;margin:0 0 12px}
 h3{margin:0 0 8px}
 input,select{width:100%;padding:12px;border:1px solid #ccd5e5;border-radius:9px;margin:6px 0 12px;font:inherit}
@@ -41,7 +39,6 @@ footer{text-align:center;padding:22px;color:#8390a4;font-size:12px}
 button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -65,7 +62,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="home" class="page">
 <div class="card">
 <h2>Welcome to EARNMITRA</h2>
-
 <div id="homeGuest" class="notice">Login या Register करें।</div>
 
 <div id="homeMember" class="hidden">
@@ -76,7 +72,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 <p><button class="btn primary" onclick="go('apps')">Earning Apps देखें</button></p>
 <div id="pendingNotice" class="notice hidden">
-आपका अकाउंट Admin Approval में है। Approval होने तक earning और withdrawal सुविधाएँ बंद रहेंगी।
+आपका अकाउंट Admin Approval में है। Approval होने तक earning/withdrawal सुविधाएँ बंद रहेंगी।
 </div>
 </div>
 </div>
@@ -86,33 +82,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div id="regBox">
 <h3>नया अकाउंट बनाएँ</h3>
-
-<label>पूरा नाम</label>
 <input id="rName" placeholder="पूरा नाम" autocomplete="name">
-
-<label>मोबाइल नंबर</label>
-<input id="rPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-
-<label>Password</label>
-<input id="rPass" type="password" placeholder="कम से कम 6 अक्षर">
-
-<label>Sponsor Referral Code</label>
-<input id="rSponsor" placeholder="Sponsor Referral Code">
-<p class="muted">Admin Referral Code: ADMINEM01</p>
-
+<input id="rPhone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" autocomplete="tel">
+<input id="rPass" type="password" placeholder="Password (कम से कम 6 अक्षर)" autocomplete="new-password">
+<input id="rSponsor" placeholder="किसी Active User का Referral Code डालें" autocomplete="off">
+<p class="muted">
+Register करने के लिए किसी पहले से Active EARNMITRA User का Referral Code अनिवार्य है। Admin Referral Code मान्य नहीं है।
+</p>
 <button id="regBtn" class="btn primary full" onclick="registerUser()">Register करें</button>
 <p>पहले से अकाउंट है? <a href="#" onclick="toggleAuth('login');return false">Login करें</a></p>
 </div>
 
 <div id="loginBox" class="hidden">
 <h3>Login</h3>
-
-<label>मोबाइल नंबर</label>
-<input id="lPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-
-<label>Password</label>
-<input id="lPass" type="password" placeholder="Password">
-
+<input id="lPhone" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर" autocomplete="tel">
+<input id="lPass" type="password" placeholder="Password" autocomplete="current-password">
 <button id="loginBtn" class="btn primary full" onclick="loginUser()">Login करें</button>
 <p>नया अकाउंट? <a href="#" onclick="toggleAuth('register');return false">Register करें</a></p>
 </div>
@@ -122,7 +106,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="apps" class="page hidden">
 <div class="card">
 <h2>Active Earning / Demat Apps</h2>
-<div id="appsList">Login करने के बाद Apps लोड होंगे।</div>
+<div id="appsList">लोड हो रहा है...</div>
 </div>
 </section>
 
@@ -130,23 +114,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="card">
 <h2>Activation Proof</h2>
 <div id="submitGuest" class="notice">पहले Login करें।</div>
-
 <div id="submitArea" class="hidden">
 <label>App चुनें</label>
-<select id="sApp">
-<option value="">App चुनें</option>
-</select>
-
+<select id="sApp"><option value="">App चुनें</option></select>
 <label>ग्राहक का नाम</label>
 <input id="cName" placeholder="ग्राहक का नाम">
-
 <label>ग्राहक का मोबाइल</label>
 <input id="cPhone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर">
-
 <label>Activation Video URL</label>
 <input id="proof" type="url" placeholder="https://...">
 <p class="muted">YouTube या Google Drive Video Link डालें।</p>
-
 <button class="btn primary full" onclick="submitProof()">Request भेजें</button>
 </div>
 </div>
@@ -165,22 +142,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="stat">Total Earned<b id="wEarn">₹0.00</b></div>
 <div class="stat">Total Withdrawn<b id="wOut">₹0.00</b></div>
 </div>
-
 <hr>
 <h3>Withdrawal Request</h3>
-
-<label>राशि</label>
 <input id="wAmount" type="number" min="1" placeholder="राशि ₹">
-
-<label>Payment Method</label>
 <select id="wMethod">
 <option value="UPI">UPI</option>
 <option value="Bank">Bank</option>
 </select>
-
-<label>UPI ID या Bank Details</label>
 <input id="wDetails" placeholder="UPI ID या Bank Details">
-
 <button class="btn primary full" onclick="requestWithdrawal()">Withdrawal Request भेजें</button>
 <p class="muted">Request Admin को जाएगी। पैसे Admin द्वारा manually भेजे जाएँगे।</p>
 <div id="withdrawals"></div>
@@ -191,13 +160,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="card">
 <h2>My Account</h2>
 <div id="accountGuest">Login करें।</div>
-
 <div id="accountInfo" class="hidden">
 <p>नाम: <b id="pName"></b></p>
 <p>मोबाइल: <b id="pPhone"></b></p>
 <p>Referral Code: <b id="pCode"></b></p>
 <p>Status: <b id="pStatus"></b></p>
-
 <button class="btn secondary full" onclick="copyMyLink()">मेरा Referral Link Copy करें</button>
 <button class="btn danger full" onclick="logoutUser()">Logout</button>
 </div>
@@ -213,7 +180,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="videos" class="page hidden">
 <div class="card">
 <h2>Tutorial Videos</h2>
-<div id="videosList">Login करने के बाद दिखेंगे।</div>
+<div id="videosList">लोड हो रहा है...</div>
 </div>
 </section>
 
@@ -222,53 +189,41 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <footer>EARNMITRA • Earn • Refer • Grow</footer>
 
 <script>
-window.go=function(page){
-document.querySelectorAll(".page").forEach(function(x){
-x.classList.add("hidden");
+(function(){
+function showBootError(text){
+var box=document.getElementById('message');
+if(!box)return;
+box.textContent=text;
+box.classList.remove('hidden','good');
+box.classList.add('bad');
+}
+window.addEventListener('error',function(e){
+if(e && e.target && e.target.tagName==='SCRIPT'){
+showBootError('Firebase JavaScript file load नहीं हुई। Internet चालू करके पेज Refresh करें।');
+}else if(e && e.message){
+showBootError('JavaScript Error: '+e.message);
+}
+},true);
+window.addEventListener('unhandledrejection',function(e){
+var reason=e && e.reason;
+showBootError('JavaScript/Firebase Error: '+(reason && reason.message ? reason.message : String(reason||'Unknown error')));
 });
-var target=document.getElementById(page);
-if(target)target.classList.remove("hidden");
-
-document.querySelectorAll("#nav button").forEach(function(x){
-x.classList.toggle("active",x.dataset.page===page);
+document.addEventListener('click',function(e){
+var t=e.target && e.target.closest ? e.target.closest('#regBtn,#loginBtn') : null;
+if(!t)return;
+var fn=t.id==='regBtn' ? window.registerUser : window.loginUser;
+if(typeof fn!=='function'){
+e.preventDefault();
+showBootError('Login/Register सिस्टम शुरू नहीं हुआ। Firebase module load नहीं हुआ। Internet connection जाँचें और Chrome में पेज Refresh करें।');
+}
 });
-};
-
-document.getElementById("nav").addEventListener("click",function(e){
-var b=e.target.closest("button[data-page]");
-if(b)window.go(b.dataset.page);
-});
-
-window.toggleAuth=function(type){
-document.getElementById("regBox").classList.toggle("hidden",type!=="register");
-document.getElementById("loginBox").classList.toggle("hidden",type!=="login");
-};
+})();
 </script>
 
 <script type="module">
-
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-getFirestore,
-doc,
-getDoc,
-collection,
-getDocs,
-query,
-where,
-addDoc,
-writeBatch,
-serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,getDocs,query,where,addDoc,writeBatch,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig={
 apiKey:"AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
@@ -284,11 +239,9 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 
-let me=null;
-let profile=null;
-let apps=[];
-let creatingAccount=false;
+console.info("EARNMITRA Firebase module initialized successfully.");
 
+let me=null,profile=null,apps=[],loadingUid=null;
 const $=id=>document.getElementById(id);
 const phoneEmail=p=>"91"+p+"@users.earnmitra.local";
 
@@ -304,24 +257,27 @@ return (e.code?e.code+" — ":"")+(e.message||String(e));
 }
 
 function esc(v){
-return String(v??"").replace(/[&<>"']/g,function(c){
-return {
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c];
-});
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function field(d,a,b){
-return d?.[a]??d?.[b]??"";
-}
+window.go=p=>{
+document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+$(p)?.classList.remove("hidden");
+document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));
+};
+
+$("nav").addEventListener("click",e=>{
+const b=e.target.closest("button[data-page]");
+if(b)go(b.dataset.page);
+});
+
+window.toggleAuth=t=>{
+$("regBox").classList.toggle("hidden",t!=="register");
+$("loginBox").classList.toggle("hidden",t!=="login");
+};
 
 const params=new URLSearchParams(location.search);
-const incoming=params.get("ref");
-if(incoming)$("rSponsor").value=incoming.toUpperCase();
+const incoming=(params.get("ref")||"").trim().toUpperCase();
 
 async function uniqueCode(){
 for(let i=0;i<30;i++){
@@ -334,22 +290,33 @@ if(!s.exists())return code;
 throw Error("नया Referral Code नहीं बन पाया।");
 }
 
-/* REGISTER */
-window.registerUser=async function(){
+function field(d,a,b){
+return d?.[a]??d?.[b]??"";
+}
+
+window.registerUser=async()=>{
 const b=$("regBtn");
 if(b.disabled)return;
 
-let authCreated=false;
-let uid="";
+let authCreated=false,uid="";
 
 try{
 const name=$("rName").value.trim();
 const phone=$("rPhone").value.trim();
 const pass=$("rPass").value;
-const sponsor=$("rSponsor").value.trim().toUpperCase();
+const typedSponsor=$("rSponsor").value.trim().toUpperCase();
+const sponsor=typedSponsor||incoming;
 
-if(!name||!/^\d{10}$/.test(phone)||pass.length<6||!sponsor){
-throw Error("नाम, सही 10 अंकों का मोबाइल, कम से कम 6 अक्षर Password और Sponsor Code भरें।");
+if(!name||!/^\d{10}$/.test(phone)||pass.length<6){
+throw Error("नाम, सही 10 अंकों का मोबाइल और कम से कम 6 अक्षर Password भरें।");
+}
+
+if(!sponsor){
+throw Error("किसी Active User का Referral Code डालना जरूरी है।");
+}
+
+if(sponsor==="ADMINEM01"){
+throw Error("Admin Referral Code से Registration नहीं हो सकता। किसी Active User का Code डालें।");
 }
 
 b.disabled=true;
@@ -358,27 +325,29 @@ b.textContent="Sponsor Code जाँच रहे हैं...";
 const ss=await getDoc(doc(db,"referralCodes",sponsor));
 
 if(!ss.exists()){
-throw Error("Sponsor Code "+sponsor+" Firestore में नहीं मिला। Admin से Code जाँच करवाएँ।");
+throw Error("Sponsor Code "+sponsor+" Firestore में नहीं मिला।");
 }
 
 const sd=ss.data();
 const status=String(field(sd,"status","Status")).trim().toLowerCase();
-const sponsorUid=String(field(sd,"userId","UserId")).trim();
+const sponsorUid=String(sd.userId||sd.UserId||sd.uid||sd.UID||"").trim();
 
 if(status!=="active"){
 throw Error("Sponsor Code active नहीं है। मिला Status: "+(status||"खाली"));
 }
 
 if(!sponsorUid){
-throw Error("Sponsor Code में userId खाली है।");
+throw Error("Sponsor Code में User ID नहीं मिली। Admin से Referral Code ठीक करवाएँ।");
+}
+
+if(sponsorUid==="Yeris2NYCrQA6ycdIW0VMSRkYDn1"){
+throw Error("Admin account को Sponsor बनाना allowed नहीं है। किसी Active User का Code डालें।");
 }
 
 b.textContent="Referral Code बना रहे हैं...";
 const code=await uniqueCode();
 
 b.textContent="Account बना रहे हैं...";
-creatingAccount=true;
-
 const cred=await createUserWithEmailAndPassword(auth,phoneEmail(phone),pass);
 authCreated=true;
 uid=cred.user.uid;
@@ -386,10 +355,10 @@ uid=cred.user.uid;
 const batch=writeBatch(db);
 
 batch.set(doc(db,"Users",uid),{
-name:name,
-phone:phone,
+name,
+phone,
 referralCode:code,
-sponsorName:String(field(sd,"name","Name")||"EARNMITRA Admin"),
+sponsorName:String(sd.name||sd.Name||"EARNMITRA User"),
 sponsorId:sponsorUid,
 referredBy:sponsor,
 status:"pending",
@@ -399,7 +368,7 @@ createdAt:serverTimestamp()
 
 batch.set(doc(db,"wallet",uid),{
 userId:uid,
-name:name,
+name,
 balance:0,
 totalEarned:0,
 totalWithdrawn:0,
@@ -409,7 +378,7 @@ todayEarned:0
 
 batch.set(doc(db,"referralCodes",code),{
 userId:uid,
-name:name,
+name,
 status:"pending"
 });
 
@@ -423,18 +392,15 @@ createdAt:serverTimestamp()
 
 await batch.commit();
 
-creatingAccount=false;
 $("rPass").value="";
 msg("Registration सफल। आपका अकाउंट Admin Approval में है।");
 await showUser(cred.user);
 
 }catch(e){
-console.error("Registration:",e);
-creatingAccount=false;
-
+console.error(e);
 let t=errorText(e);
 if(authCreated){
-t+=" | Firebase Auth Account बन चुका है लेकिन Firestore save नहीं हुआ हो सकता। UID: "+uid+". इसी मोबाइल से दोबारा Register न करें।";
+t+=" | Auth account बन चुका है, Firestore save जाँचें। UID: "+uid+" — इसी मोबाइल से दोबारा Register न करें।";
 }
 msg("Registration Error: "+t,true);
 
@@ -444,8 +410,7 @@ b.textContent="Register करें";
 }
 };
 
-/* LOGIN */
-window.loginUser=async function(){
+window.loginUser=async()=>{
 const b=$("loginBtn");
 if(b.disabled)return;
 
@@ -465,7 +430,7 @@ $("lPass").value="";
 await showUser(cred.user);
 
 }catch(e){
-console.error("Login:",e);
+console.error(e);
 msg("Login Error: "+errorText(e),true);
 
 }finally{
@@ -474,8 +439,7 @@ b.textContent="Login करें";
 }
 };
 
-/* LOGOUT */
-window.logoutUser=async function(){
+window.logoutUser=async()=>{
 try{
 await signOut(auth);
 resetUI();
@@ -486,11 +450,9 @@ msg(errorText(e),true);
 }
 };
 
-/* RESET */
 function resetUI(){
 me=null;
 profile=null;
-
 $("authCard").classList.remove("hidden");
 $("homeGuest").classList.remove("hidden");
 $("homeMember").classList.add("hidden");
@@ -498,18 +460,9 @@ $("accountGuest").classList.remove("hidden");
 $("accountInfo").classList.add("hidden");
 $("submitGuest").classList.remove("hidden");
 $("submitArea").classList.add("hidden");
-
 $("myRequests").textContent="Login करने के बाद दिखेंगी।";
-$("appsList").textContent="Login करने के बाद Apps लोड होंगे।";
-$("videosList").textContent="Login करने के बाद दिखेंगे।";
-$("withdrawals").innerHTML="";
-$("homeBal").textContent="₹0.00";
-$("wBal").textContent="₹0.00";
-$("wEarn").textContent="₹0.00";
-$("wOut").textContent="₹0.00";
 }
 
-/* USER DASHBOARD */
 async function showUser(user){
 me=user;
 
@@ -533,8 +486,8 @@ const status=String(field(profile,"status","Status")||"pending");
 $("hello").textContent="नमस्ते, "+(field(profile,"name","Name")||"");
 $("homeStatus").textContent=status;
 $("pStatus").textContent=status;
-$("pendingNotice").classList.toggle("hidden",status.toLowerCase()==="active");
 
+$("pendingNotice").classList.toggle("hidden",status.toLowerCase()==="active");
 $("accountGuest").classList.add("hidden");
 $("accountInfo").classList.remove("hidden");
 
@@ -558,7 +511,6 @@ const results=await Promise.allSettled(jobs.map(x=>x[1]()));
 results.forEach((r,i)=>{
 if(r.status==="rejected"){
 console.warn(jobs[i][0],r.reason);
-
 const target={
 Wallet:"wBal",
 Apps:"appsList",
@@ -574,22 +526,18 @@ $(target).textContent=jobs[i][0]+" अभी लोड नहीं हो स�
 });
 }
 
-/* WALLET */
 async function loadWallet(){
 const s=await getDoc(doc(db,"wallet",me.uid));
 const d=s.exists()?s.data():{};
-
-const bal=Number(d.balance??d.walletBalance??0);
+const bal=Number(d.balance||0);
 
 $("wBal").textContent=$("homeBal").textContent="₹"+bal.toFixed(2);
 $("wEarn").textContent="₹"+Number(d.totalEarned||0).toFixed(2);
 $("wOut").textContent="₹"+Number(d.totalWithdrawn||0).toFixed(2);
 }
 
-/* EARNING APPS */
 async function loadApps(){
 const snap=await getDocs(collection(db,"earningApps"));
-
 apps=[];
 $("appsList").innerHTML="";
 $("sApp").innerHTML='<option value="">App चुनें</option>';
@@ -608,10 +556,7 @@ return;
 
 apps.forEach(a=>{
 const nm=a.appName||a.companyName||"Earning App";
-
-const tracked=location.origin+location.pathname+
-"?lead="+encodeURIComponent(a.id)+
-"&ref="+encodeURIComponent(profile?.referralCode||"");
+const tracked=location.origin+location.pathname+"?lead="+encodeURIComponent(a.id)+"&ref="+encodeURIComponent(profile?.referralCode||"");
 
 const el=document.createElement("div");
 el.className="app";
@@ -620,12 +565,8 @@ el.innerHTML=`
 <h3>${esc(nm)}</h3>
 <p>Reward: <b>₹${Number(a.reward||0)}</b></p>
 <p>${esc(a.instructions||"")}</p>
-<p>Account Opening: ${a.openingVideoUrl?
-`<a target="_blank" rel="noopener" href="${esc(a.openingVideoUrl)}">Tutorial देखें</a>`:
-"अभी उपलब्ध नहीं"}</p>
-<p>Activation: ${a.activationVideoUrl?
-`<a target="_blank" rel="noopener" href="${esc(a.activationVideoUrl)}">Tutorial देखें</a>`:
-"अभी उपलब्ध नहीं"}</p>
+<p>Account Opening: ${a.openingVideoUrl?`<a target="_blank" rel="noopener" href="${esc(a.openingVideoUrl)}">Tutorial देखें</a>`:"अभी उपलब्ध नहीं"}</p>
+<p>Activation: ${a.activationVideoUrl?`<a target="_blank" rel="noopener" href="${esc(a.activationVideoUrl)}">Tutorial देखें</a>`:"अभी उपलब्ध नहीं"}</p>
 <button class="btn secondary">Tracked Referral Link Copy करें</button>
 `;
 
@@ -639,30 +580,18 @@ $("sApp").append(o);
 });
 }
 
-/* COPY LINK */
 async function copy(t){
 try{
 await navigator.clipboard.writeText(t);
 msg("Link Copy हो गई।");
-}catch(e){
+}catch{
 prompt("यह लिंक Copy करें:",t);
 }
 }
 
-window.copyMyLink=function(){
-if(!profile?.referralCode){
-msg("Referral Code उपलब्ध नहीं है।",true);
-return;
-}
+window.copyMyLink=()=>copy(location.origin+location.pathname+"?ref="+encodeURIComponent(profile?.referralCode||""));
 
-copy(
-location.origin+location.pathname+
-"?ref="+encodeURIComponent(profile.referralCode)
-);
-};
-
-/* ACTIVATION PROOF */
-window.submitProof=async function(){
+window.submitProof=async()=>{
 try{
 if(!me||!profile)throw Error("पहले Login करें।");
 
@@ -697,28 +626,20 @@ createdAt:serverTimestamp()
 });
 
 msg("Activation Proof Request भेज दी गई।");
-
 $("cName").value="";
 $("cPhone").value="";
 $("proof").value="";
-
 await loadRequests();
 
 }catch(e){
-console.error(e);
 msg("Proof Error: "+errorText(e),true);
 }
 };
 
-/* MY PROOF REQUESTS */
 async function loadRequests(){
 if(!me)return;
 
-const s=await getDocs(query(
-collection(db,"referralOfferSubmissions"),
-where("userId","==",me.uid)
-));
-
+const s=await getDocs(query(collection(db,"referralOfferSubmissions"),where("userId","==",me.uid)));
 $("myRequests").innerHTML="";
 
 if(s.empty){
@@ -734,19 +655,15 @@ el.className="item";
 el.innerHTML=`
 <b>${esc(d.appName||"App")}</b>
 <p>${esc(d.customerName||"")} • ${esc(d.customerPhone||"")}</p>
-<span class="pill ${d.status==="done"?"done":d.status==="not_complete"?"bad":""}">
-${esc(d.status||"pending")}
-</span>
+<span class="pill ${d.status==="done"?"done":d.status==="not_complete"?"bad":""}">${esc(d.status||"pending")}</span>
 ${d.adminNote?`<p>${esc(d.adminNote)}</p>`:""}
-${d.proofUrl?`<p><a href="${esc(d.proofUrl)}" target="_blank" rel="noopener">Proof Video देखें</a></p>`:""}
 `;
 
 $("myRequests").append(el);
 });
 }
 
-/* WITHDRAWAL REQUEST */
-window.requestWithdrawal=async function(){
+window.requestWithdrawal=async()=>{
 try{
 if(!me||!profile)throw Error("पहले Login करें।");
 
@@ -755,12 +672,4 @@ throw Error("Active Account जरूरी है।");
 }
 
 const amount=Number($("wAmount").value);
-const method=$("wMethod").value;
-const details=$("wDetails").value.trim();
-
-if(!Number.isFinite(amount)||amount<=0||!details){
-throw Error("सही राशि और UPI/Bank Details भरें।");
-}
-
-const walletSnap=await getDoc(doc(db,"wallet",me.uid));
-const walletData=walletSnap.exists()?
+const method=$("wMet
