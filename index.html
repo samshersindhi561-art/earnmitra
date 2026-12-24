@@ -11,7 +11,7 @@
 body{margin:0;background:#f2f6ff;color:#17233d;font:15px Arial,sans-serif}
 header{background:linear-gradient(120deg,#10264d,#1769e8);color:white;padding:22px 14px;text-align:center}
 header h1{margin:0;font-size:27px}
-nav{display:flex;gap:7px;overflow:auto;background:white;padding:9px;position:sticky;top:0;z-index:5}
+nav{display:flex;gap:7px;overflow-x:auto;background:white;padding:9px;position:sticky;top:0;z-index:5}
 nav button,.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer;white-space:nowrap}
 nav button{background:#eaf1ff;color:#1769e8}
 nav button.active,.primary{background:#1769e8;color:white}
@@ -43,6 +43,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 
 <body>
+
 <header>
 <h1>EARNMITRA</h1>
 <p>Earn • Refer • Grow</p>
@@ -64,6 +65,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="home" class="page">
 <div class="card">
 <h2>Welcome to EARNMITRA</h2>
+
 <div id="homeGuest" class="notice">Login या Register करें।</div>
 
 <div id="homeMember" class="hidden">
@@ -84,6 +86,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div id="regBox">
 <h3>नया अकाउंट बनाएँ</h3>
+
 <label>पूरा नाम</label>
 <input id="rName" placeholder="पूरा नाम" autocomplete="name">
 
@@ -103,6 +106,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div id="loginBox" class="hidden">
 <h3>Login</h3>
+
 <label>मोबाइल नंबर</label>
 <input id="lPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
 
@@ -129,7 +133,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div id="submitArea" class="hidden">
 <label>App चुनें</label>
-<select id="sApp"><option value="">App चुनें</option></select>
+<select id="sApp">
+<option value="">App चुनें</option>
+</select>
 
 <label>ग्राहक का नाम</label>
 <input id="cName" placeholder="ग्राहक का नाम">
@@ -159,8 +165,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="stat">Total Earned<b id="wEarn">₹0.00</b></div>
 <div class="stat">Total Withdrawn<b id="wOut">₹0.00</b></div>
 </div>
+
 <hr>
 <h3>Withdrawal Request</h3>
+
 <label>राशि</label>
 <input id="wAmount" type="number" min="1" placeholder="राशि ₹">
 
@@ -213,20 +221,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <footer>EARNMITRA • Earn • Refer • Grow</footer>
 
-<!-- Navigation Firebase से अलग है -->
 <script>
 window.go=function(page){
-document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
-const target=document.getElementById(page);
+document.querySelectorAll(".page").forEach(function(x){
+x.classList.add("hidden");
+});
+var target=document.getElementById(page);
 if(target)target.classList.remove("hidden");
 
-document.querySelectorAll("#nav button").forEach(x=>{
+document.querySelectorAll("#nav button").forEach(function(x){
 x.classList.toggle("active",x.dataset.page===page);
 });
 };
 
 document.getElementById("nav").addEventListener("click",function(e){
-const b=e.target.closest("button[data-page]");
+var b=e.target.closest("button[data-page]");
 if(b)window.go(b.dataset.page);
 });
 
@@ -237,6 +246,7 @@ document.getElementById("loginBox").classList.toggle("hidden",type!=="login");
 </script>
 
 <script type="module">
+
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -277,7 +287,6 @@ const db=getFirestore(app);
 let me=null;
 let profile=null;
 let apps=[];
-let loadingUid=null;
 let creatingAccount=false;
 
 const $=id=>document.getElementById(id);
@@ -295,13 +304,15 @@ return (e.code?e.code+" — ":"")+(e.message||String(e));
 }
 
 function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
+return String(v??"").replace(/[&<>"']/g,function(c){
+return {
 "&":"&amp;",
 "<":"&lt;",
 ">":"&gt;",
 '"':"&quot;",
 "'":"&#39;"
-}[c]));
+}[c];
+});
 }
 
 function field(d,a,b){
@@ -422,11 +433,9 @@ console.error("Registration:",e);
 creatingAccount=false;
 
 let t=errorText(e);
-
 if(authCreated){
 t+=" | Firebase Auth Account बन चुका है लेकिन Firestore save नहीं हुआ हो सकता। UID: "+uid+". इसी मोबाइल से दोबारा Register न करें।";
 }
-
 msg("Registration Error: "+t,true);
 
 }finally{
@@ -494,6 +503,10 @@ $("myRequests").textContent="Login करने के बाद दिखें
 $("appsList").textContent="Login करने के बाद Apps लोड होंगे।";
 $("videosList").textContent="Login करने के बाद दिखेंगे।";
 $("withdrawals").innerHTML="";
+$("homeBal").textContent="₹0.00";
+$("wBal").textContent="₹0.00";
+$("wEarn").textContent="₹0.00";
+$("wOut").textContent="₹0.00";
 }
 
 /* USER DASHBOARD */
@@ -566,7 +579,7 @@ async function loadWallet(){
 const s=await getDoc(doc(db,"wallet",me.uid));
 const d=s.exists()?s.data():{};
 
-const bal=Number(d.balance||0);
+const bal=Number(d.balance??d.walletBalance??0);
 
 $("wBal").textContent=$("homeBal").textContent="₹"+bal.toFixed(2);
 $("wEarn").textContent="₹"+Number(d.totalEarned||0).toFixed(2);
@@ -583,7 +596,6 @@ $("sApp").innerHTML='<option value="">App चुनें</option>';
 
 snap.forEach(s=>{
 const d=s.data();
-
 if(String(field(d,"status","Status")).toLowerCase()==="active"){
 apps.push({id:s.id,...d});
 }
@@ -726,6 +738,7 @@ el.innerHTML=`
 ${esc(d.status||"pending")}
 </span>
 ${d.adminNote?`<p>${esc(d.adminNote)}</p>`:""}
+${d.proofUrl?`<p><a href="${esc(d.proofUrl)}" target="_blank" rel="noopener">Proof Video देखें</a></p>`:""}
 `;
 
 $("myRequests").append(el);
@@ -749,18 +762,5 @@ if(!Number.isFinite(amount)||amount<=0||!details){
 throw Error("सही राशि और UPI/Bank Details भरें।");
 }
 
-await addDoc(collection(db,"withdrawals"),{
-userId:me.uid,
-userName:field(profile,"name","Name"),
-phone:field(profile,"phone","Phone"),
-amount:amount,
-method:method,
-details:details,
-status:"pending",
-createdAt:serverTimestamp()
-});
-
-msg("Withdrawal Request Admin को भेज दी गई।");
-
-$("wAmount").value="";
-$("wDetails").value="";
+const walletSnap=await getDoc(doc(db,"wallet",me.uid));
+const walletData=walletSnap.exists()?
