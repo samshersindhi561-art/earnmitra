@@ -1,312 +1,710 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EARNMITRA Admin</title>
+<title>EARNMITRA Admin Panel</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#f2f6ff;color:#17233d;font:15px Arial}
-header{background:#10264d;color:white;padding:18px;text-align:center}
-.wrap{max-width:1100px;margin:18px auto;padding:0 12px}
-.card{background:white;padding:16px;border-radius:12px;margin-bottom:14px}
-input,textarea,select{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccd5e5;border-radius:8px;box-sizing:border-box}
-button{padding:10px 13px;border:0;border-radius:8px;background:#1769e8;color:white;font-weight:bold;margin:3px;cursor:pointer}
-.secondary{background:#eaf1ff;color:#1769e8}
-.danger{background:#ffe5e5;color:#b42318}
-.row{border:1px solid #dce5f2;border-radius:10px;padding:12px;margin:10px 0}
-.muted{color:#68758b;font-size:13px}
-.hidden{display:none}
+header{background:#1769e8;color:white;padding:16px;text-align:center}
+.wrap{max-width:1150px;margin:auto;padding:14px}
+.card{background:white;padding:15px;border-radius:12px;margin:12px 0;box-shadow:0 2px 10px #17233d12}
+input,textarea,select,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0;width:100%}
+button{background:#1769e8;color:white;border:0;font-weight:bold;cursor:pointer}
+.danger{background:#c62828}
+.secondary{background:#475569}
+.success{background:#16834a}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav button{width:auto}
+section{display:none}
+section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+td,th{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top;font-size:13px}
+.muted{color:#64748b;font-size:13px}
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.inline button{width:auto}
+.stat{font-size:25px;font-weight:bold}
+#app{display:none}
+.msg{padding:10px;background:#eef5ff;border-radius:8px;margin:8px 0}
+.action{min-width:85px;margin:3px}
 </style>
 </head>
 <body>
-<header><h1>EARNMITRA ADMIN</h1></header>
-<div class="wrap">
-<div id="status" class="card">Admin Login जाँच रहे हैं...</div>
-<div id="panel" class="hidden">
 
+<header>
+<h2>EARNMITRA ADMIN PANEL</h2>
+<div>Earn • Refer • Grow</div>
+</header>
+
+<main class="wrap">
+
+<div id="login" class="card">
+<h3>Admin Login</h3>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<p id="loginMsg" class="muted"></p>
+</div>
+
+<div id="app">
+
+<div class="card inline">
+<b id="who">Admin</b>
+<button id="refresh" class="secondary">Refresh</button>
+<button id="logout" class="danger">Logout</button>
+</div>
+
+<div id="msg" class="msg">Loading...</div>
+
+<div class="nav">
+<button data-tab="dashboard">Dashboard</button>
+<button data-tab="users">Users</button>
+<button data-tab="offers">Earning Apps</button>
+<button data-tab="proofs">Proofs</button>
+<button data-tab="referrals">Referrals</button>
+<button data-tab="wallets">Wallets</button>
+<button data-tab="withdrawals">Withdrawals</button>
+<button data-tab="payments">Company Payments</button>
+<button data-tab="videos">YouTube Videos</button>
+<button data-tab="settings">Settings</button>
+</div>
+
+<section id="dashboard" class="active">
+<div class="grid" id="stats"></div>
 <div class="card">
-<h2>Demat / Earning App जोड़ें या Edit करें</h2>
-<input id="appId" placeholder="Edit के लिए App Document ID (नया हो तो खाली)">
-<input id="appName" placeholder="App / Company Name">
-<input id="referralLink" placeholder="Official Referral / Account Opening URL">
-<input id="reward" type="number" placeholder="User Reward ₹">
-<textarea id="instructions" placeholder="Activation Requirements / Instructions"></textarea>
-<input id="openingVideoUrl" placeholder="Account Opening YouTube URL">
-<input id="activationVideoUrl" placeholder="Activation Tutorial YouTube URL">
-<select id="appStatus">
+<h3>Important Information</h3>
+<p>Proof approve karne se pehle company dashboard par genuine conversion verify karein.</p>
+<p>Withdrawal Paid tabhi karein jab payment vastav mein transfer ho chuka ho.</p>
+</div>
+</section>
+
+<section id="users">
+<div class="card">
+<h3>User Approval</h3>
+<button id="syncCodes" class="secondary">Existing Active Referral Codes Sync Karein</button>
+<p class="muted">Sync existing Active users ke referral codes aur public profiles banata hai. Isse purana user data delete nahi hota.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Name</th><th>Phone</th><th>Referral Code</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="userRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="offers">
+<div class="card">
+<h3>Add / Edit Earning App</h3>
+<input id="offerId" type="hidden">
+<input id="companyName" placeholder="App / Company Name">
+<input id="offerTitle" placeholder="Offer Title">
+<input id="referralUrl" placeholder="Referral Link">
+<input id="reward" type="number" min="0" placeholder="Reward ₹">
+<textarea id="instructions" placeholder="Instructions"></textarea>
+<select id="offerStatus">
 <option value="active">Active</option>
 <option value="inactive">Inactive</option>
 </select>
-<button onclick="saveApp()">Save App</button>
-<div id="apps"></div>
+<div class="inline">
+<button id="saveOffer">Save Offer</button>
+<button id="clearOffer" class="secondary">Clear</button>
 </div>
-
-<div class="card">
-<h2>Customer Leads</h2>
-<div id="leads"></div>
 </div>
-
 <div class="card">
-<h2>Activation Proof Requests</h2>
-<div id="proofs"></div>
+<h3>All Offers</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Company</th><th>Link</th><th>Reward</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="offerRows"></tbody>
+</table>
 </div>
-
-<div class="card">
-<h2>User Approval</h2>
-<div id="users"></div>
 </div>
+</section>
 
+<section id="proofs">
 <div class="card">
-<h2>Withdrawals</h2>
-<div id="withdrawals"></div>
+<h3>Referral Activation Proofs</h3>
+<p class="muted">Reward sirf genuine aur verified conversion par approve karein.</p>
+<div class="tablewrap">
+<table>
+<thead><tr><th>User</th><th>App</th><th>Customer</th><th>Proof</th><th>Reward</th><th>Status / Action</th></tr></thead>
+<tbody id="proofRows"></tbody>
+</table>
 </div>
+</div>
+</section>
 
+<section id="referrals">
 <div class="card">
-<h2>Tutorial Videos Add करें</h2>
+<h3>Referral Records</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Referrer UID</th><th>New User UID</th><th>Code</th><th>Status</th></tr></thead>
+<tbody id="referralRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="wallets">
+<div class="card">
+<h3>User Wallets</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>User ID</th><th>Available</th><th>Held</th><th>Total Earned</th><th>Withdrawn</th></tr></thead>
+<tbody id="walletRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="withdrawals">
+<div class="card">
+<h3>Withdrawal Requests</h3>
+<div class="tablewrap">
+<table>
+<thead><tr><th>User</th><th>Amount</th><th>Payment Details</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="withdrawRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="payments">
+<div class="card">
+<h3>Company Payment Record</h3>
+<input id="payCompany" placeholder="Company Name">
+<input id="payAmount" type="number" min="1" placeholder="Actual Received Amount ₹">
+<input id="payNote" placeholder="Transaction Reference">
+<button id="addPayment">Save Payment Record</button>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Company</th><th>Amount</th><th>Owner 30%</th><th>Reward Pool 70%</th></tr></thead>
+<tbody id="paymentRows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="videos">
+<div class="card">
+<h3>YouTube Tutorials</h3>
 <input id="videoTitle" placeholder="Video Title">
 <input id="videoUrl" placeholder="YouTube URL">
-<button onclick="addVideo()">Add Video</button>
-<div id="videos"></div>
+<textarea id="videoDesc" placeholder="Description"></textarea>
+<button id="addVideo">Add Video</button>
+<div id="videoRows"></div>
 </div>
+</section>
 
-<button class="danger" onclick="logout()">Logout</button>
+<section id="settings">
+<div class="card">
+<h3>Website Settings</h3>
+<input id="ytChannel" placeholder="YouTube Channel Link">
+<input id="telegramChannel" placeholder="Telegram Channel Link">
+<input id="telegramSupport" placeholder="Telegram Support Link">
+<input id="adminUpi" placeholder="Admin UPI ID">
+<button id="saveSettings">Save Settings</button>
 </div>
+</section>
+
 </div>
+</main>
 
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,doc,getDoc,collection,getDocs,addDoc,setDoc,updateDoc,serverTimestamp,query,where,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-const cfg={
+import {
+getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+getFirestore,doc,getDoc,collection,getDocs,addDoc,
+updateDoc,deleteDoc,setDoc,serverTimestamp,runTransaction,
+writeBatch
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
 apiKey:"AIzaSyBytj4tDKI9KPaijWGdnpyHggy8mtEOdko",
 authDomain:"earnmitra-d3d6f.firebaseapp.com",
 projectId:"earnmitra-d3d6f",
 storageBucket:"earnmitra-d3d6f.firebasestorage.app",
 messagingSenderId:"674517489821",
-appId:"1:674517489821:web:b3fee6c8b96be93c405c74"
+appId:"1:674517489821:web:b3fee6c8b96be93c405c74",
+measurementId:"G-DC00FDPVXS"
 };
 
-const a=initializeApp(cfg),auth=getAuth(a),db=getFirestore(a);
-const ADMIN="Yeris2NYCrQA6ycdIW0VMSRkYDn1";
-const $=x=>document.getElementById(x);
+const firebaseApp=initializeApp(firebaseConfig);
+const auth=getAuth(firebaseApp);
+const db=getFirestore(firebaseApp);
+const ADMIN_UID="Yeris2NYCrQA6ycdIW0VMSRkYDn1";
 
-function esc(v){
-return String(v??"").replace(/[&<>"']/g,c=>({
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
-}
+const cash=v=>"₹"+(Number(v)||0).toLocaleString("en-IN");
 
-onAuthStateChanged(auth,async u=>{
-if(!u){
-$("status").textContent="Admin account से login करें: पहले मुख्य वेबसाइट पर Admin login करें, फिर यह पेज खोलें।";
-return;
-}
-if(u.uid!==ADMIN){
-$("status").textContent="यह अकाउंट Admin नहीं है।";
-return;
-}
-let s=await getDoc(doc(db,"admins",u.uid));
-if(!s.exists()||s.data().role!=="admin"||s.data().active!==true){
-$("status").textContent="Admin permission active नहीं है।";
-return;
-}
-$("status").textContent="Admin Login सफल।";
-$("panel").classList.remove("hidden");
-await refresh();
-});
-
-window.saveApp=async()=>{
-try{
-let d={
-appName:$("appName").value.trim(),
-referralLink:$("referralLink").value.trim(),
-reward:Number($("reward").value||0),
-instructions:$("instructions").value.trim(),
-openingVideoUrl:$("openingVideoUrl").value.trim(),
-activationVideoUrl:$("activationVideoUrl").value.trim(),
-status:$("appStatus").value,
-updatedAt:serverTimestamp()
-};
-if(!d.appName||!d.referralLink)throw Error("App Name और Referral URL जरूरी हैं।");
-let id=$("appId").value.trim();
-if(id)await setDoc(doc(db,"earningApps",id),d,{merge:true});
-else await addDoc(collection(db,"earningApps"),{...d,createdAt:serverTimestamp()});
-alert("App Save हो गई।");
-await refresh();
-}catch(e){alert(e.message)}
+let D={
+Users:[],referralCodes:[],referrals:[],offers:[],
+earningApps:[],proofs:[],wallet:[],withdrawals:[],
+companyPayments:[],youtubeVideos:[],siteSettings:[]
 };
 
-window.addVideo=async()=>{
-let title=$("videoTitle").value.trim(),url=$("videoUrl").value.trim();
-if(!title||!url)return alert("Title और URL भरें।");
-await addDoc(collection(db,"youtubeVideos"),{
-title,videoUrl:url,status:"active",createdAt:serverTimestamp()
-});
-$("videoTitle").value=$("videoUrl").value="";
-await refresh();
-};
+function message(s){
+$("msg").textContent=s;
+}
+
+async function checkAdmin(user){
+if(!user||user.uid!==ADMIN_UID){
+throw new Error("Yeh account Admin nahi hai.");
+}
+}
+
+async function loadCollection(name){
+const snap=await getDocs(collection(db,name));
+return snap.docs.map(d=>({id:d.id,...d.data()}));
+}
 
 async function refresh(){
-let s=await getDocs(collection(db,"earningApps"));
-$("apps").innerHTML="<h3>Apps (Edit के लिए ID कॉपी करें)</h3>";
+message("Data load ho raha hai...");
 
-s.forEach(x=>{
-let d=x.data(),el=document.createElement("div");
-el.className="row";
-el.innerHTML=`<b>${esc(d.appName)}</b>
-<p class="muted">ID: ${x.id} • Reward ₹${Number(d.reward||0)} • ${esc(d.status)}</p>
-<button class="secondary">Edit</button>`;
-el.querySelector("button").onclick=()=>{
-$("appId").value=x.id;
-$("appName").value=d.appName||"";
-$("referralLink").value=d.referralLink||"";
-$("reward").value=d.reward||0;
-$("instructions").value=d.instructions||"";
-$("openingVideoUrl").value=d.openingVideoUrl||"";
-$("activationVideoUrl").value=d.activationVideoUrl||"";
-$("appStatus").value=d.status||"active";
-window.scrollTo(0,0);
+const names=[
+"Users","referralCodes","referrals","offers",
+"earningApps","referralOfferSubmissions","wallet",
+"withdrawals","companyPayments","youtubeVideos","siteSettings"
+];
+
+const results=await Promise.allSettled(names.map(loadCollection));
+
+names.forEach((name,i)=>{
+const value=results[i].status==="fulfilled"?results[i].value:[];
+if(name==="referralOfferSubmissions")D.proofs=value;
+else D[name]=value;
+});
+
+const failed=names.filter((n,i)=>results[i].status==="rejected");
+
+message(failed.length
+?"Kuch Collections load nahi hue: "+failed.join(", ")
+:"Data load complete.");
+
+render();
+}
+
+function rows(id,html){
+$(id).innerHTML=html||'<tr><td colspan="8">Koi record nahi hai.</td></tr>';
+}
+
+function render(){
+$("stats").innerHTML=[
+["Total Users",D.Users.length],
+["Offers",D.offers.length+D.earningApps.length],
+["Pending Proofs",D.proofs.filter(x=>(x.status||"pending").toLowerCase()==="pending").length],
+["Pending Withdrawals",D.withdrawals.filter(x=>(x.status||"").toLowerCase()==="pending").length]
+].map(([n,v])=>`
+<div class="card">
+<div class="muted">${n}</div>
+<div class="stat">${v}</div>
+</div>`).join("");
+
+rows("userRows",D.Users.map(u=>{
+const status=String(u.status||u.Status||"pending").toLowerCase();
+return `<tr>
+<td>${esc(u.name||u.Name||"")}</td>
+<td>${esc(u.phone||u.Phone||"")}</td>
+<td>${esc(u.referralCode||u.ReferralCode||"")}</td>
+<td>${esc(status)}</td>
+<td>${status==="pending"
+?`<button class="success action" onclick="approveUser('${u.id}')">Approve</button>
+<button class="danger action" onclick="rejectUser('${u.id}')">Reject</button>`
+:"—"}</td>
+</tr>`;
+}).join(""));
+
+const allOffers=[
+...D.offers.map(x=>({...x,source:"offers"})),
+...D.earningApps.map(x=>({...x,source:"earningApps"}))
+];
+
+rows("offerRows",allOffers.map(o=>`
+<tr>
+<td><b>${esc(o.companyName||o.appName||o.title||"")}</b><br>${esc(o.title||"")}</td>
+<td>${o.referralUrl?`<a href="${esc(o.referralUrl)}" target="_blank" rel="noopener">Open</a>`:"—"}</td>
+<td>${cash(o.reward)}</td>
+<td>${esc(o.status||o.Status||"")}</td>
+<td>
+<button class="action" onclick="editOffer('${o.id}','${o.source}')">Edit</button>
+<button class="danger action" onclick="deleteOffer('${o.id}','${o.source}')">Delete</button>
+</td>
+</tr>`).join(""));
+
+rows("proofRows",D.proofs.map(p=>{
+const status=String(p.status||"pending").toLowerCase();
+const proof=p.proofUrl||p.proofImageUrl||p.videoUrl||"";
+return `<tr>
+<td>${esc(p.userName||p.userId||"")}<br><small>${esc(p.userPhone||p.userId||"")}</small></td>
+<td>${esc(p.appName||p.companyName||p.offerTitle||"")}</td>
+<td>${esc(p.customerName||"")}<br>${esc(p.customerPhone||"")}</td>
+<td>${proof?`<a href="${esc(proof)}" target="_blank" rel="noopener">Open Proof</a>`:"Not attached"}</td>
+<td>${cash(p.reward)}</td>
+<td>${esc(status)}<br>
+${status==="pending"
+?`<button class="success action" onclick="proofAction('${p.id}','approved')">Approve</button>
+<button class="danger action" onclick="proofAction('${p.id}','rejected')">Reject</button>`
+:"Reviewed"}
+</td>
+</tr>`;
+}).join(""));
+
+rows("referralRows",D.referrals.map(r=>`
+<tr>
+<td>${esc(r.referrerId||"")}</td>
+<td>${esc(r.referredUserId||"")}</td>
+<td>${esc(r.referralCode||"")}</td>
+<td>${esc(r.status||"")}</td>
+</tr>`).join(""));
+
+rows("walletRows",D.wallet.map(w=>`
+<tr>
+<td>${esc(w.userId||w.id)}</td>
+<td>${cash(w.balance)}</td>
+<td>${cash(w.held)}</td>
+<td>${cash(w.totalEarned)}</td>
+<td>${cash(w.totalWithdrawn)}</td>
+</tr>`).join(""));
+
+rows("withdrawRows",D.withdrawals.map(w=>{
+const status=String(w.status||"").toLowerCase();
+return `<tr>
+<td>${esc(w.userName||w.userId||"")}</td>
+<td>${cash(w.amount)}</td>
+<td>${esc(w.upiId||w.bankAccount||w.paymentDetails||"")}</td>
+<td>${esc(status)}</td>
+<td>${status==="pending"
+?`<button class="success action" onclick="withdrawAction('${w.id}','paid')">Mark Paid</button>
+<button class="danger action" onclick="withdrawAction('${w.id}','rejected')">Reject</button>`
+:"—"}</td>
+</tr>`;
+}).join(""));
+
+rows("paymentRows",D.companyPayments.map(p=>{
+const a=Number(p.amount)||0;
+return `<tr>
+<td>${esc(p.companyName||p.company||"")}</td>
+<td>${cash(a)}</td>
+<td>${cash(a*.30)}</td>
+<td>${cash(a*.70)}</td>
+</tr>`;
+}).join(""));
+
+$("videoRows").innerHTML=D.youtubeVideos.map(v=>`
+<div class="card">
+<b>${esc(v.title||"")}</b>
+<p>${esc(v.description||"")}</p>
+<a href="${esc(v.url||"")}" target="_blank" rel="noopener">Open Video</a>
+<button class="danger" onclick="deleteVideo('${v.id}')">Delete</button>
+</div>`).join("")||"No videos";
+
+const settings=D.siteSettings.find(x=>x.id==="main")||D.siteSettings[0];
+if(settings){
+$("ytChannel").value=settings.youtubeChannel||"";
+$("telegramChannel").value=settings.telegramChannel||"";
+$("telegramSupport").value=settings.telegramSupport||"";
+$("adminUpi").value=settings.adminUpi||"";
+}
+}
+
+/* USER APPROVAL */
+
+window.approveUser=async uid=>{
+if(!confirm("Is user ko Active approve karein?"))return;
+
+try{
+const userRef=doc(db,"Users",uid);
+const userSnap=await getDoc(userRef);
+if(!userSnap.exists())throw new Error("User record nahi mila.");
+
+const u=userSnap.data();
+const code=u.referralCode||u.ReferralCode;
+if(!code)throw new Error("User ka Referral Code missing hai. Pehle code assign karein.");
+
+const batch=writeBatch(db);
+batch.update(userRef,{
+status:"active",
+approvedAt:serverTimestamp(),
+approvedBy:auth.currentUser.uid
+});
+
+batch.set(doc(db,"referralCodes",code),{
+userId:uid,
+referralCode:code,
+status:"active",
+activatedAt:serverTimestamp()
+},{merge:true});
+
+batch.set(doc(db,"publicReferralProfiles",uid),{
+name:u.name||u.Name||"",
+referralCode:code,
+status:"active",
+updatedAt:serverTimestamp()
+},{merge:true});
+
+await batch.commit();
+alert("User Active ho gaya.");
+await refresh();
+}catch(e){alert("Approval error: "+e.message);}
 };
-$("apps").append(el);
-});
 
-let l=await getDocs(collection(db,"publicLeads"));
-$("leads").innerHTML="";
-l.forEach(x=>{
-let d=x.data(),el=document.createElement("div");
-el.className="row";
-el.innerHTML=`<b>${esc(d.appName)}</b>
-<p>Referrer: ${esc(d.referrerName)} • Customer: ${esc(d.customerName)} • ${esc(d.customerPhone)}</p>
-<small>${esc(d.referralCode)}</small>`;
-$("leads").append(el);
-});
-
-let p=await getDocs(collection(db,"referralOfferSubmissions"));
-$("proofs").innerHTML="";
-p.forEach(x=>{
-let d=x.data(),el=document.createElement("div");
-el.className="row";
-el.innerHTML=`<b>${esc(d.appName)}</b>
-<p>Referrer: ${esc(d.userName)} / ${esc(d.userPhone)}</p>
-<p>Customer: ${esc(d.customerName)} / ${esc(d.customerPhone)}</p>
-<p>Proof: <a target="_blank" href="${esc(d.proofUrl||"")}">Video खोलें</a></p>
-<p>Status: ${esc(d.status)}</p>
-<button>Done & Credit Reward</button>
-<button class="danger">Not Complete</button>`;
-el.querySelector("button").onclick=()=>markDone(x.id,d);
-el.querySelectorAll("button")[1].onclick=()=>rejectProof(x.id);
-$("proofs").append(el);
-});
-
-let u=await getDocs(collection(db,"Users"));
-$("users").innerHTML="";
-u.forEach(x=>{
-let d=x.data(),el=document.createElement("div");
-el.className="row";
-el.innerHTML=`<b>${esc(d.name||d.Name)}</b> • ${esc(d.phone||d.Phone)} • ${esc(d.status)}
-<button>Approve</button>
-<button class="danger">Reject</button>`;
-el.querySelector("button").onclick=()=>approve(x.id,d,true);
-el.querySelectorAll("button")[1].onclick=()=>approve(x.id,d,false);
-$("users").append(el);
-});
-
-let w=await getDocs(query(collection(db,"withdrawals"),where("status","==","pending")));
-$("withdrawals").innerHTML="";
-w.forEach(x=>{
-let d=x.data(),el=document.createElement("div");
-el.className="row";
-el.innerHTML=`₹${d.amount} • ${esc(d.method)} • ${esc(d.details)} • ${esc(d.phone)}
-<button>Mark Paid</button>
-<button class="danger">Reject & Refund</button>`;
-
-el.querySelector("button").onclick=async()=>{
-let txid=prompt("Payment Transaction ID भरें (पहले UPI/Bank payment करें):");
-if(!txid)return;
-await updateDoc(doc(db,"withdrawals",x.id),{
-status:"paid",transactionId:txid,paidAt:serverTimestamp()
-});
-let wr=doc(db,"wallet",d.userId);
-await runTransaction(db,async t=>{
-let z=await t.get(wr);
-if(z.exists()){
-let v=z.data();
-t.update(wr,{
-held:Math.max(0,Number(v.held||0)-Number(d.amount)),
-totalWithdrawn:Number(v.totalWithdrawn||0)+Number(d.amount)
-});
-}
+window.rejectUser=async uid=>{
+if(!confirm("User ko reject karein?"))return;
+try{
+await updateDoc(doc(db,"Users",uid),{
+status:"rejected",
+reviewedAt:serverTimestamp(),
+reviewedBy:auth.currentUser.uid
 });
 await refresh();
+}catch(e){alert(e.message);}
 };
 
-el.querySelectorAll("button")[1].onclick=async()=>{
-await updateDoc(doc(db,"withdrawals",x.id),{status:"rejected"});
-let wr=doc(db,"wallet",d.userId);
-await runTransaction(db,async t=>{
-let z=await t.get(wr);
-if(z.exists()){
-let v=z.data();
-t.update(wr,{
-balance:Number(v.balance||0)+Number(d.amount),
-held:Math.max(0,Number(v.held||0)-Number(d.amount))
-});
+/* EXISTING REFERRAL CODE SYNC */
+
+$("syncCodes").onclick=async()=>{
+if(!confirm("Existing Active users ke Referral Codes sync karein?"))return;
+try{
+const batch=writeBatch(db);
+let count=0;
+
+for(const u of D.Users){
+const status=String(u.status||u.Status||"").toLowerCase();
+const code=u.referralCode||u.ReferralCode;
+if(status!=="active"||!code)continue;
+
+batch.set(doc(db,"referralCodes",code),{
+userId:u.id,
+referralCode:code,
+status:"active"
+},{merge:true});
+
+batch.set(doc(db,"publicReferralProfiles",u.id),{
+name:u.name||u.Name||"",
+referralCode:code,
+status:"active"
+},{merge:true});
+count++;
 }
-});
+
+if(count===0){
+alert("Koi Active user referral code nahi mila.");
+return;
+}
+await batch.commit();
+alert(count+" Active Referral Codes sync hue.");
 await refresh();
+}catch(e){alert("Sync error: "+e.message);}
 };
-$("withdrawals").append(el);
-});
 
-let v=await getDocs(collection(db,"youtubeVideos"));
-$("videos").innerHTML="";
-v.forEach(x=>{
-let d=x.data(),el=document.createElement("p");
-el.textContent=(d.title||"Video")+" — "+(d.videoUrl||"");
-$("videos").append(el);
+/* PROOF APPROVAL - REWARD ONCE */
+
+window.proofAction=async(id,status)=>{
+if(!confirm("Proof ko "+status+" karein?"))return;
+
+try{
+const proofRef=doc(db,"referralOfferSubmissions",id);
+
+await runTransaction(db,async tx=>{
+const proofSnap=await tx.get(proofRef);
+if(!proofSnap.exists())throw new Error("Proof nahi mila.");
+
+const p=proofSnap.data();
+if(String(p.status||"pending").toLowerCase()!=="pending"){
+throw new Error("Yeh proof pehle hi review ho chuka hai.");
+}
+
+if(status==="approved"){
+const uid=p.userId;
+if(!uid)throw new Error("Proof mein User ID missing hai.");
+
+const walletRef=doc(db,"wallet",uid);
+const walletSnap=await tx.get(walletRef);
+if(!walletSnap.exists())throw new Error("User wallet nahi mila.");
+
+const w=walletSnap.data();
+const reward=Number(p.reward);
+if(!Number.isFinite(reward)||reward<=0){
+throw new Error("Reward amount valid nahi hai.");
+}
+
+tx.update(walletRef,{
+balance:(Number(w.balance)||0)+reward,
+totalEarned:(Number(w.totalEarned)||0)+reward,
+updatedAt:serverTimestamp()
 });
 }
 
-async function approve(uid,d,yes){
-await updateDoc(doc(db,"Users",uid),{status:yes?"active":"rejected"});
-if(d.referralCode)
-await updateDoc(doc(db,"referralCodes",d.referralCode),{status:yes?"active":"inactive"});
+tx.update(proofRef,{
+status,
+reviewedAt:serverTimestamp(),
+reviewedBy:auth.currentUser.uid
+});
+});
+
+alert(status==="approved"?"Proof approve aur reward credit hua.":"Proof rejected.");
 await refresh();
+
+}catch(e){alert("Proof action error: "+e.message);}
+};
+
+/* WITHDRAWAL SETTLEMENT */
+
+window.withdrawAction=async(id,status)=>{
+let transactionId="";
+let reason="";
+
+if(status==="paid"){
+transactionId=prompt("Payment Transaction ID dalein:");
+if(!transactionId)return;
+}else{
+reason=prompt("Reject karne ka reason dalein:")||"Rejected by admin";
+if(!confirm("Withdrawal reject karein aur held amount wapas karein?"))return;
 }
 
-async function markDone(id,d){
-if(d.status==="done")return alert("पहले से Done है।");
-let ok=confirm("कंपनी की पात्रता और वास्तविक commission confirm है? Reward credit करें?");
-if(!ok)return;
-let amount=Number(d.reward||0),wr=doc(db,"wallet",d.userId);
-await runTransaction(db,async t=>{
-let s=await t.get(wr);
-if(!s.exists())throw Error("Wallet नहीं मिला");
-let v=s.data();
-t.update(wr,{
-balance:Number(v.balance||0)+amount,
-totalEarned:Number(v.totalEarned||0)+amount,
-todayEarned:Number(v.todayEarned||0)+amount
+try{
+const withdrawalRef=doc(db,"withdrawals",id);
+
+await runTransaction(db,async tx=>{
+const requestSnap=await tx.get(withdrawalRef);
+if(!requestSnap.exists())throw new Error("Withdrawal nahi mila.");
+
+const request=requestSnap.data();
+if(String(request.status||"").toLowerCase()!=="pending"){
+throw new Error("Withdrawal pehle hi process ho chuka hai.");
+}
+
+const uid=request.userId;
+const amount=Number(request.amount);
+if(!uid||!Number.isFinite(amount)||amount<=0){
+throw new Error("Withdrawal details galat hain.");
+}
+
+const walletRef=doc(db,"wallet",uid);
+const walletSnap=await tx.get(walletRef);
+if(!walletSnap.exists())throw new Error("Wallet nahi mila.");
+
+const w=walletSnap.data();
+const held=Number(w.held)||0;
+if(held<amount){
+throw new Error("Wallet held balance kam hai. Is request ko manually verify karein.");
+}
+
+const newHeld=held-amount;
+const newBalance=Number(w.balance)||0;
+
+if(status==="paid"){
+tx.update(walletRef,{
+held:newHeld,
+totalWithdrawn:(Number(w.totalWithdrawn)||0)+amount,
+updatedAt:serverTimestamp()
 });
-t.update(doc(db,"referralOfferSubmissions",id),{
-status:"done",verifiedAt:serverTimestamp(),creditedAmount:amount
+tx.update(withdrawalRef,{
+status:"paid",
+transactionId,
+paidAt:serverTimestamp(),
+reviewedBy:auth.currentUser.uid
 });
+}else{
+tx.update(walletRef,{
+held:newHeld,
+balance:newBalance+amount,
+updatedAt:serverTimestamp()
 });
+tx.update(withdrawalRef,{
+status:"rejected",
+rejectionReason:reason,
+reviewedAt:serverTimestamp(),
+reviewedBy:auth.currentUser.uid
+});
+}
+});
+
+alert("Withdrawal "+status+" ho gaya.");
 await refresh();
-}
 
-async function rejectProof(id){
-let note=prompt("Not Complete का कारण लिखें:");
-if(!note)return;
-await updateDoc(doc(db,"referralOfferSubmissions",id),{
-status:"not_complete",adminNote:note
-});
+}catch(e){alert("Withdrawal error: "+e.message);}
+};
+
+/* OFFER MANAGEMENT */
+
+window.editOffer=(id,source)=>{
+const list=source==="offers"?D.offers:D.earningApps;
+const o=list.find(x=>x.id===id);
+if(!o)return;
+
+$("offerId").value=source+"|"+id;
+$("companyName").value=o.companyName||o.appName||"";
+$("offerTitle").value=o.title||"";
+$("referralUrl").value=o.referralUrl||"";
+$("reward").value=o.reward||0;
+$("instructions").value=o.instructions||o.description||"";
+$("offerStatus").value=o.status||"active";
+};
+
+window.deleteOffer=async(id,source)=>{
+if(!confirm("Offer delete karein?"))return;
+try{
+await deleteDoc(doc(db,source,id));
 await refresh();
+}catch(e){alert(e.message);}
+};
+
+$("clearOffer").onclick=()=>{
+["offerId","companyName","offerTitle","referralUrl","reward","instructions"]
+.forEach(id=>$(id).value="");
+$("offerStatus").value="active";
+};
+
+$("saveOffer").onclick=async()=>{
+try{
+const name=$("companyName").value.trim();
+const link=$("referralUrl").value.trim();
+const reward=Number($("reward").value);
+
+if(!name||!link||!Number.isFinite(reward)||reward<0){
+alert("Company, Referral Link aur sahi Reward bharein.");
+return;
 }
 
-window.logout=()=>signOut(auth);
-</script>
-</body>
-</html>
+const value={
+companyName:name,
+appName:name,
+title:$("offerTitle").value.trim(),
+referralUrl:link,
+reward,
+instructions:$("instructions").value.trim(),
+status:$("offerStatus").value,
+updatedAt:serverTimestamp()
+};
+
+const old=$("offerId").value;
+if(old){
+const [source,id]=old.split("|");
+await updateDoc(doc(db,source,id),value);
+}else{
+await addDoc(collection(db,"earningApps"),{
+...value,createdAt:serverTimestamp()
+});
+}
+
+$("clearOffer").click();
+await refresh();
+alert("Offer saved.");
+}catch(e){alert("Offer error: "+e.message);}
+};
+
+/* COMPANY PAYME
